@@ -976,6 +976,9 @@ body {
   justify-content: center;
   flex-shrink: 0;
   box-shadow: 2px 2px 0 var(--color-shade);
+  object-fit: cover;
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
 }
 
 .ig-title-box {

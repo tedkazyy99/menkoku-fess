@@ -170,20 +170,76 @@ export async function updateMenfessStatus(
   });
 }
 
-export async function getMenfessList(limit = 50, status?: string): Promise<MenfessRecord[]> {
+export interface AdminStats {
+  queued: number;
+  processing: number;
+  flagged: number;
+  posted: number;
+  failed: number;
+  rejected: number;
+  postedToday: number;
+  total: number;
+}
+
+export async function getAdminStats(): Promise<AdminStats> {
+  const past24Hours = Date.now() - 24 * 60 * 60 * 1000;
+  const [statusCountsRes, postedTodayRes, totalRes] = await Promise.all([
+    db.execute("SELECT status, COUNT(*) as count FROM menfess GROUP BY status"),
+    db.execute({
+      sql: "SELECT COUNT(*) as count FROM menfess WHERE status = 'posted' AND posted_at >= ?",
+      args: [past24Hours],
+    }),
+    db.execute("SELECT COUNT(*) as count FROM menfess"),
+  ]);
+
+  const counts: Record<string, number> = {};
+  for (const row of statusCountsRes.rows) {
+    counts[String(row.status)] = Number(row.count);
+  }
+
+  return {
+    queued: counts["queued"] || 0,
+    processing: counts["processing"] || 0,
+    flagged: counts["flagged"] || 0,
+    posted: counts["posted"] || 0,
+    failed: counts["failed"] || 0,
+    rejected: counts["rejected"] || 0,
+    postedToday: Number(postedTodayRes.rows[0]?.count || 0),
+    total: Number(totalRes.rows[0]?.count || 0),
+  };
+}
+
+export async function getMenfessList(
+  limit = 50,
+  status?: string,
+  search?: string,
+  sort: "DESC" | "ASC" = "DESC"
+): Promise<MenfessRecord[]> {
   let query = "SELECT * FROM menfess";
+  const conditions: string[] = [];
   const args: any[] = [];
 
   if (status) {
     if (status === "queued") {
-      query += " WHERE status IN ('queued', 'processing')";
+      conditions.push("status IN ('queued', 'processing')");
     } else {
-      query += " WHERE status = ?";
+      conditions.push("status = ?");
       args.push(status);
     }
   }
 
-  query += " ORDER BY created_at DESC LIMIT ?";
+  if (search && search.trim()) {
+    conditions.push("(LOWER(content) LIKE ? OR LOWER(song_query) LIKE ? OR LOWER(id) LIKE ?)");
+    const pattern = `%${search.trim().toLowerCase()}%`;
+    args.push(pattern, pattern, pattern);
+  }
+
+  if (conditions.length > 0) {
+    query += " WHERE " + conditions.join(" AND ");
+  }
+
+  const sortDir = sort === "ASC" ? "ASC" : "DESC";
+  query += ` ORDER BY GREATEST(created_at, COALESCE(posted_at, 0)) ${sortDir}, created_at ${sortDir} LIMIT ?`;
   args.push(limit);
 
   const result = await db.execute({ sql: query, args });
@@ -224,4 +280,11 @@ export async function getMenfessById(id: string): Promise<MenfessRecord | null> 
     created_at: Number(row.created_at),
     posted_at: row.posted_at ? Number(row.posted_at) : null,
   };
+}
+
+export async function deleteMenfessRecord(id: string): Promise<void> {
+  await db.execute({
+    sql: "DELETE FROM menfess WHERE id = ?",
+    args: [id],
+  });
 }

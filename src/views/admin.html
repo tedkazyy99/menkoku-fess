@@ -5,106 +5,198 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Dashboard moderator menfess untuk monitoring dan kurasi konten.">
   <title>Admin Dashboard Menfess</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chivo:wght@400;700;900&family=Silkscreen:wght@700&display=swap" rel="stylesheet">
   <style>
-/* Hallmark · shape: Workbench · genre: playful · theme: Arcade (deal 3/3, seed retro-menfess-confession-platform-4983·637d30ec·2026-11-16·r0) · job: try · draw: 637d30ec
- * hero: Stage · nav: edge-aligned · footer: mast · imagery: none · signature: tactile admin moderator table · arcade: ember/grille
- * axes: dark/pixel/chromatic-ember · posture: full-palette · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: S, strict tokenized admin surface */
 @import url("/styles/admin.css");
-
-html, body {
-  overflow-x: clip;
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-button:active {
-  translate: 2px 2px;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
   </style>
 </head>
 <body class="crt">
   <main class="admin-layout">
-    <!-- Top Bar -->
+    <!-- Sleek Header -->
     <header class="admin-header">
-      <div>
+      <div class="admin-header-brand">
         <h1 class="admin-title">Menfess Moderator</h1>
-        <p class="admin-desc">Pantau feed, kurasi pesan tertahan, dan takedown postingan Instagram.</p>
+        <p class="admin-desc">Kurasi antrean, songfess, dan takedown feed Instagram</p>
       </div>
 
-      <!-- Quota Counter -->
-      <div class="quota-box">
-        <div class="quota-meta">
-          <span class="quota-label">Kuota 24 Jam Meta</span>
-          <span id="quotaText" class="quota-num">-- / 25</span>
-        </div>
-        <div class="quota-bar-track">
-          <div id="quotaBar" class="quota-bar-fill"></div>
-        </div>
+      <div class="admin-header-actions">
+        <button id="refreshBtn" class="admin-btn admin-btn--secondary icon-btn" title="Refresh data" aria-label="Refresh data">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+          </svg>
+        </button>
+        <a href="/" class="admin-btn admin-btn--secondary" title="Kembali ke Form Pengirim">
+          Form Pengirim
+        </a>
+        <button id="openSettingsBtn" class="admin-btn admin-btn--secondary icon-btn" onclick="openSettings()" title="Pengaturan Kunci Admin" aria-label="Pengaturan Kunci Admin">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
       </div>
     </header>
 
-    <!-- Auth Key Input -->
-    <section class="auth-bar" aria-label="Autentikasi Admin">
-      <label for="adminPassword" class="visually-hidden">Password Admin</label>
-      <input
-        type="password"
-        id="adminPassword"
-        placeholder="Masukkan ADMIN_PASSWORD…"
-        class="admin-input"
-      />
-      <button id="savePasswordBtn" class="admin-btn">
-        Simpan Kunci
-      </button>
-      <span id="authStatus" class="quota-label">Kunci tersimpan di browser</span>
-      <div style="margin-left: auto;">
-        <a href="/" class="quota-label" style="text-decoration: underline;">Form Pengirim</a>
+    <!-- Unified Command Toolbar: Tabs + Search + Sort -->
+    <nav class="admin-toolbar" aria-label="Filter dan Pencarian">
+      <div class="tab-row">
+        <button onclick="setFilter('')" class="tab-btn" data-filter="" data-active="true">
+          Semua <span id="badgeAll" class="tab-badge">0</span>
+        </button>
+        <button onclick="setFilter('queued')" class="tab-btn" data-filter="queued">
+          Antrean <span id="badgeQueued" class="tab-badge">0</span>
+        </button>
+        <button onclick="setFilter('flagged')" class="tab-btn" data-filter="flagged">
+          Karantina <span id="badgeFlagged" class="tab-badge">0</span>
+        </button>
+        <button onclick="setFilter('posted')" class="tab-btn" data-filter="posted">
+          Terbit <span id="badgePosted" class="tab-badge">0</span>
+        </button>
+        <button onclick="setFilter('failed')" class="tab-btn" data-filter="failed">
+          Gagal <span id="badgeFailed" class="tab-badge">0</span>
+        </button>
+        <button onclick="setFilter('rejected')" class="tab-btn" data-filter="rejected">
+          Ditolak <span id="badgeRejected" class="tab-badge">0</span>
+        </button>
       </div>
-    </section>
 
-    <!-- Filter Tabs -->
-    <nav class="tab-row" aria-label="Filter Status">
-      <button onclick="setFilter('')" class="tab-btn" data-filter="" data-active="true">Semua</button>
-      <button onclick="setFilter('queued')" class="tab-btn" data-filter="queued">Antrean</button>
-      <button onclick="setFilter('flagged')" class="tab-btn" data-filter="flagged">Karantina</button>
-      <button onclick="setFilter('posted')" class="tab-btn" data-filter="posted">Terbit</button>
-      <button onclick="setFilter('failed')" class="tab-btn" data-filter="failed">Gagal</button>
-      <button onclick="setFilter('rejected')" class="tab-btn" data-filter="rejected">Ditolak</button>
+      <div class="toolbar-tools">
+        <div class="search-wrap">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Cari pesan / lagu / ID…"
+            class="search-input"
+            aria-label="Cari data menfess"
+          />
+        </div>
+
+        <select id="sortSelect" class="admin-select" aria-label="Urutan Waktu">
+          <option value="DESC" selected>Terbaru</option>
+          <option value="ASC">Terlama</option>
+        </select>
+      </div>
     </nav>
 
     <!-- Menfess List Container -->
-    <div id="listContainer" class="space-y-4">
+    <div id="listContainer" class="records-container">
       <div class="empty-state">Memuat data menfess…</div>
     </div>
   </main>
 
+  <!-- Lightbox Modal for Slide Preview -->
+  <div id="lightboxModal" class="lightbox-modal" hidden>
+    <div class="lightbox-overlay" onclick="closeLightbox()"></div>
+    <div class="lightbox-content">
+      <div class="lightbox-header">
+        <span id="lightboxTitle" class="lightbox-title">Preview Slide</span>
+        <button type="button" onclick="closeLightbox()" class="lightbox-close-btn" aria-label="Tutup Preview">&times;</button>
+      </div>
+      <img id="lightboxImg" class="lightbox-img" src="" alt="Slide Preview" />
+    </div>
+  </div>
+
+  <!-- Settings Modal (Password & Auth Management) -->
+  <div id="settingsModal" class="lightbox-modal" hidden>
+    <div class="lightbox-overlay" onclick="closeSettings()"></div>
+    <div class="lightbox-content settings-modal-box">
+      <div class="lightbox-header">
+        <span class="lightbox-title">⚙ Pengaturan Kunci Admin</span>
+        <button type="button" onclick="closeSettings()" class="lightbox-close-btn" aria-label="Tutup Pengaturan">&times;</button>
+      </div>
+
+      <div class="settings-modal-body">
+        <label for="adminPassword" class="quota-label" style="display: block; margin-bottom: var(--space-2xs);">
+          Password Akses Admin (ADMIN_PASSWORD):
+        </label>
+        <input
+          type="password"
+          id="adminPassword"
+          placeholder="Masukkan ADMIN_PASSWORD…"
+          class="admin-input"
+          style="width: 100%; min-width: 0;"
+          autocomplete="current-password"
+        />
+        <div style="display: flex; gap: var(--space-xs); margin-top: var(--space-sm); flex-wrap: wrap;">
+          <button id="savePasswordBtn" class="admin-btn">
+            Simpan Kunci
+          </button>
+          <button id="logoutBtn" class="admin-btn admin-btn--secondary" title="Hapus password dari browser">
+            Hapus Kunci
+          </button>
+        </div>
+        <span id="authStatus" class="quota-label" style="margin-top: var(--space-xs); display: block; color: var(--color-muted);">
+          Kunci tersimpan di browser
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
   <script>
     let currentFilter = '';
+    let autoRefreshTimer = null;
+    let searchDebounceTimer = null;
     const passwordInput = document.getElementById('adminPassword');
     const authStatus = document.getElementById('authStatus');
+    const searchInput = document.getElementById('searchInput');
 
     const saved = localStorage.getItem('menfess_admin_pwd') || '';
-    if (saved) passwordInput.value = saved;
+    if (saved) {
+      passwordInput.value = saved;
+    } else {
+      authStatus.textContent = 'Belum ada kunci tersimpan';
+    }
 
     document.getElementById('savePasswordBtn').addEventListener('click', () => {
       localStorage.setItem('menfess_admin_pwd', passwordInput.value);
       authStatus.textContent = 'Kunci diperbarui';
+      showToast('Kunci admin berhasil disimpan.');
       setTimeout(() => {
         authStatus.textContent = 'Kunci tersimpan di browser';
-      }, 2000);
+        closeSettings();
+      }, 1000);
       loadData();
     });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('menfess_admin_pwd');
+      passwordInput.value = '';
+      authStatus.textContent = 'Kunci dihapus';
+      showToast('Kunci admin dihapus dari browser.');
+      loadData();
+    });
+
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(loadData, 250);
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        clearTimeout(searchDebounceTimer);
+        loadData();
+      }
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      loadData();
+      showToast('Data diperbarui.');
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', () => {
+      loadData();
+    });
+
+    // Auto-refresh periodically in background every 20 seconds
+    setInterval(loadData, 20000);
 
     function getHeaders() {
       return {
@@ -127,40 +219,40 @@ button:disabled {
 
     async function loadData() {
       const container = document.getElementById('listContainer');
+      const query = encodeURIComponent((searchInput.value || '').trim());
+      const sortVal = document.getElementById('sortSelect')?.value || 'DESC';
       try {
-        const url = `/api/admin/menfess?status=${currentFilter}`;
+        let url = `/api/admin/menfess?status=${currentFilter}&sort=${sortVal}`;
+        if (query) url += `&q=${query}`;
+
         const res = await fetch(url, { headers: getHeaders() });
 
         if (res.status === 401) {
           container.innerHTML = `
-            <div class="empty-state" style="color: var(--color-error); border-color: var(--color-error);">
-              Password admin belum diisi atau salah. Masukkan password yang sesuai lalu klik Simpan Kunci.
+            <div class="empty-state" style="color: var(--color-error); border-color: var(--color-error); display: flex; flex-direction: column; align-items: center; gap: var(--space-sm);">
+              <span>Password admin belum diisi atau salah.</span>
+              <button onclick="openSettings()" class="admin-btn">Buka Pengaturan Kunci (⚙)</button>
             </div>
           `;
           return;
         }
 
         const data = await res.json();
-        renderQuota(data.quotaToday || 0);
+        renderBadges(data.stats || {});
         renderList(data.records || []);
       } catch (err) {
         container.innerHTML = `<div class="empty-state">Gagal memuat data. Periksa koneksi backend.</div>`;
       }
     }
 
-    function renderQuota(count) {
-      const text = document.getElementById('quotaText');
-      const bar = document.getElementById('quotaBar');
-      text.textContent = `${count} / 25`;
-      const pct = Math.min(100, Math.round((count / 25) * 100));
-      bar.style.transform = `scaleX(${pct / 100})`;
-      if (count >= 25) {
-        bar.style.background = 'var(--color-error)';
-        text.style.color = 'var(--color-error)';
-      } else {
-        bar.style.background = 'var(--color-accent-2)';
-        text.style.color = 'var(--color-accent-2)';
-      }
+    function renderBadges(stats) {
+      const activeQueue = (stats.queued || 0) + (stats.processing || 0);
+      document.getElementById('badgeAll').textContent = stats.total || 0;
+      document.getElementById('badgeQueued').textContent = activeQueue;
+      document.getElementById('badgeFlagged').textContent = stats.flagged || 0;
+      document.getElementById('badgePosted').textContent = stats.posted || 0;
+      document.getElementById('badgeFailed').textContent = stats.failed || 0;
+      document.getElementById('badgeRejected').textContent = stats.rejected || 0;
     }
 
     function renderList(records) {
@@ -170,49 +262,134 @@ button:disabled {
         return;
       }
 
+      const sortVal = document.getElementById('sortSelect')?.value || 'DESC';
+      records.sort((a, b) => {
+        const timeA = Math.max(Number(a.created_at) || 0, Number(a.posted_at) || 0);
+        const timeB = Math.max(Number(b.created_at) || 0, Number(b.posted_at) || 0);
+        return sortVal === 'ASC' ? timeA - timeB : timeB - timeA;
+      });
+
       container.innerHTML = records.map(r => {
         let badgeMod = 'status-badge--posted';
-        if (r.status === 'flagged') badgeMod = 'status-badge--flagged';
-        if (r.status === 'rejected') badgeMod = 'status-badge--rejected';
-        if (r.status === 'queued' || r.status === 'processing') badgeMod = 'status-badge--queued';
-        if (r.status === 'failed') badgeMod = 'status-badge--failed';
+        let badgeLabel = r.status.toUpperCase();
+        let cardMod = 'record-card--posted';
 
-        const date = new Date(r.created_at).toLocaleString('id-ID');
+        if (r.status === 'processing') {
+          badgeMod = 'status-badge--processing';
+          badgeLabel = 'SEDANG DIPROSES';
+          cardMod = 'record-card--processing';
+        } else if (r.status === 'queued') {
+          badgeMod = 'status-badge--queued';
+          badgeLabel = 'ANTREAN';
+          cardMod = 'record-card--queued';
+        } else if (r.status === 'flagged') {
+          badgeMod = 'status-badge--flagged';
+          badgeLabel = 'KARANTINA';
+          cardMod = 'record-card--flagged';
+        } else if (r.status === 'rejected') {
+          badgeMod = 'status-badge--rejected';
+          badgeLabel = 'DITOLAK';
+          cardMod = 'record-card--rejected';
+        } else if (r.status === 'failed') {
+          badgeMod = 'status-badge--failed';
+          badgeLabel = 'GAGAL';
+          cardMod = 'record-card--failed';
+        }
+
+        const dateCreated = new Date(Number(r.created_at)).toLocaleString('id-ID');
+        const datePosted = r.posted_at ? new Date(Number(r.posted_at)).toLocaleString('id-ID') : null;
+
+        // Parse Multi-slide
+        let slides = [];
+        if (r.slides_json) {
+          try {
+            const parsed = JSON.parse(r.slides_json);
+            if (Array.isArray(parsed)) slides = parsed;
+          } catch {}
+        }
+        if (!slides.length && r.image_url) {
+          slides = [r.image_url];
+        }
 
         return `
-          <article class="record-card">
+          <article class="record-card ${cardMod}">
             <div class="record-top">
               <span class="status-badge ${badgeMod}">
-                ${r.status.toUpperCase()}
+                ${badgeLabel}
               </span>
-              <span class="quota-label">#${r.id.slice(0, 8)} · ${date}</span>
+              <span class="quota-label">#${r.id.slice(0, 8)} · ${datePosted ? `Terbit: ${datePosted}` : `Masuk: ${dateCreated}`}</span>
             </div>
 
+            <!-- Pesan Utama: Breathable typography, no nested dark box -->
             <div class="record-content">${escapeHtml(r.content)}</div>
 
+            <!-- Songfess (Lagu Terlampir) -->
+            ${r.song_query ? `
+              <div class="record-song">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span>${escapeHtml(r.song_query)}</span>
+              </div>
+            ` : ''}
+
+            <!-- Multi-Slide Gallery Preview -->
+            ${slides.length > 0 ? `
+              <div class="slides-section">
+                <span class="slides-heading">${slides.length} Slide</span>
+                <div class="slides-gallery">
+                  ${slides.map((url, idx) => `
+                    <button
+                      type="button"
+                      class="slide-thumb-btn"
+                      onclick="openLightbox('${escapeAttr(url)}', ${idx + 1}, ${slides.length})"
+                      title="Lihat slide ${idx + 1}"
+                    >
+                      <img src="${escapeAttr(url)}" class="slide-thumb-img" alt="Slide ${idx + 1}" loading="lazy" />
+                      <span class="slide-thumb-num">S${idx + 1}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Flag or Failure Alert -->
             ${r.flag_reason ? `
               <div class="flag-alert">
-                Perhatian: ${escapeHtml(r.flag_reason)}
+                ${r.status === 'failed' ? 'Gagal:' : 'Perhatian:'} ${escapeHtml(r.flag_reason)}
               </div>
             ` : ''}
 
             <div class="record-actions">
               <div class="record-links">
                 ${r.ig_permalink ? `
-                  <a href="${r.ig_permalink}" target="_blank">Buka di Instagram</a>
+                  <a href="${r.ig_permalink}" target="_blank" rel="noopener noreferrer">Buka di Instagram ↗</a>
                 ` : ''}
                 ${r.image_url ? `
-                  <a href="${r.image_url}" target="_blank">Lihat Kartu Gambar</a>
+                  <a href="${r.image_url}" target="_blank" rel="noopener noreferrer">Buka Kartu ↗</a>
                 ` : ''}
               </div>
 
-              <div style="display: flex; gap: var(--space-xs); margin-left: auto;">
+              <div class="record-btns">
                 ${r.status === 'flagged' ? `
                   <button onclick="approveMenfess('${r.id}')" class="admin-btn admin-btn--success">
-                    Setujui dan Post
+                    Setujui
                   </button>
                   <button onclick="rejectMenfess('${r.id}')" class="admin-btn admin-btn--danger">
                     Tolak
+                  </button>
+                ` : ''}
+
+                ${r.status === 'queued' ? `
+                  <button onclick="rejectMenfess('${r.id}')" class="admin-btn admin-btn--danger">
+                    Batalkan Antrean
+                  </button>
+                ` : ''}
+
+                ${r.status === 'processing' ? `
+                  <span class="quota-label" style="display: inline-flex; align-items: center; color: var(--color-accent-2);">
+                    Diproses…
+                  </span>
+                  <button onclick="rejectMenfess('${r.id}')" class="admin-btn admin-btn--danger">
+                    Batalkan
                   </button>
                 ` : ''}
 
@@ -220,11 +397,20 @@ button:disabled {
                   <button onclick="retryMenfess('${r.id}')" class="admin-btn admin-btn--success">
                     Coba Lagi
                   </button>
+                  <button onclick="deleteMenfess('${r.id}')" class="admin-btn admin-btn--danger">
+                    Hapus
+                  </button>
                 ` : ''}
 
                 ${r.status === 'posted' ? `
                   <button onclick="takedownMenfess('${r.id}')" class="admin-btn admin-btn--danger">
                     Takedown IG
+                  </button>
+                ` : ''}
+
+                ${r.status === 'rejected' ? `
+                  <button onclick="deleteMenfess('${r.id}')" class="admin-btn admin-btn--danger">
+                    Hapus
                   </button>
                 ` : ''}
               </div>
@@ -235,13 +421,62 @@ button:disabled {
     }
 
     function escapeHtml(text) {
-      return text.replace(/[&<>"']/g, m => ({
+      if (!text) return '';
+      return String(text).replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
       }[m]));
     }
 
+    function escapeAttr(text) {
+      if (!text) return '';
+      return String(text).replace(/"/g, '&quot;');
+    }
+
+    function openLightbox(url, slideNum, total) {
+      const modal = document.getElementById('lightboxModal');
+      const img = document.getElementById('lightboxImg');
+      const title = document.getElementById('lightboxTitle');
+
+      img.src = url;
+      title.textContent = `Slide ${slideNum} dari ${total}`;
+      modal.removeAttribute('hidden');
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      modal.setAttribute('hidden', 'true');
+      document.getElementById('lightboxImg').src = '';
+    }
+
+    function openSettings() {
+      document.getElementById('settingsModal').removeAttribute('hidden');
+      passwordInput.focus();
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').setAttribute('hidden', 'true');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeSettings();
+      }
+    });
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type === 'error' ? 'toast--error' : 'toast--success'}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 3500);
+    }
+
     async function approveMenfess(id) {
-      if (!confirm('Posting menfess ini ke Instagram sekarang?')) return;
+      if (!confirm('Setujui menfess ini dan teruskan ke antrean postingan worker?')) return;
       try {
         const res = await fetch(`/api/admin/menfess/${id}/approve`, {
           method: 'POST',
@@ -249,26 +484,32 @@ button:disabled {
         });
         const data = await res.json();
         if (data.success) {
-          alert('Berhasil diposting ke Instagram.');
+          showToast(data.message || 'Menfess berhasil disetujui.');
           loadData();
         } else {
-          alert(data.error || 'Gagal posting.');
+          showToast(data.error || 'Gagal posting.', 'error');
         }
       } catch (e) {
-        alert('Gagal menghubungi server.');
+        showToast('Gagal menghubungi server.', 'error');
       }
     }
 
     async function rejectMenfess(id) {
-      if (!confirm('Tolak menfess ini?')) return;
+      if (!confirm('Tolak / batalkan menfess ini?')) return;
       try {
-        await fetch(`/api/admin/menfess/${id}/reject`, {
+        const res = await fetch(`/api/admin/menfess/${id}/reject`, {
           method: 'POST',
           headers: getHeaders(),
         });
-        loadData();
+        const data = await res.json();
+        if (data.success) {
+          showToast('Menfess berhasil ditolak/dibatalkan.');
+          loadData();
+        } else {
+          showToast(data.error || 'Gagal menolak menfess.', 'error');
+        }
       } catch (e) {
-        alert('Gagal menolak menfess.');
+        showToast('Gagal menolak menfess.', 'error');
       }
     }
 
@@ -281,13 +522,13 @@ button:disabled {
         });
         const data = await res.json();
         if (data.success) {
-          alert('Menfess berhasil dikembalikan ke antrean.');
+          showToast('Menfess berhasil dikembalikan ke antrean.');
           loadData();
         } else {
-          alert(data.error || 'Gagal retry.');
+          showToast(data.error || 'Gagal retry.', 'error');
         }
       } catch (e) {
-        alert('Gagal menghubungi server.');
+        showToast('Gagal menghubungi server.', 'error');
       }
     }
 
@@ -300,13 +541,32 @@ button:disabled {
         });
         const data = await res.json();
         if (data.success) {
-          alert('Postingan berhasil di-takedown dari Instagram.');
+          showToast('Postingan berhasil di-takedown dari Instagram.');
           loadData();
         } else {
-          alert(data.error || 'Gagal takedown.');
+          showToast(data.error || 'Gagal takedown.', 'error');
         }
       } catch (e) {
-        alert('Gagal takedown.');
+        showToast('Gagal takedown.', 'error');
+      }
+    }
+
+    async function deleteMenfess(id) {
+      if (!confirm('Hapus menfess ini secara permanen dari database?')) return;
+      try {
+        const res = await fetch(`/api/admin/menfess/${id}`, {
+          method: 'DELETE',
+          headers: getHeaders(),
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('Menfess berhasil dihapus permanen.');
+          loadData();
+        } else {
+          showToast(data.error || 'Gagal menghapus.', 'error');
+        }
+      } catch (e) {
+        showToast('Gagal menghapus.', 'error');
       }
     }
 

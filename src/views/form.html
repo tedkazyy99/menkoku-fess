@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Kirim curhatan atau pesan anonim di Menfesskan, otomatis disiarkan ke feed Instagram.">
   <title>Menfesskan: Terminal Suara Anonim</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chivo:wght@400;700;900&family=Silkscreen:wght@700&display=swap" rel="stylesheet">
@@ -133,7 +135,7 @@ button:disabled {
           <!-- Card Header -->
           <div class="ig-card-header">
             <div class="ig-author">
-              <div class="ig-avatar">S</div>
+              <img src="/logo.png" class="ig-avatar" alt="Stembayo Menfess" />
               <div class="ig-title-box">
                 <span class="ig-name">Stembayo Menfess</span>
                 <span class="ig-id" id="liveId">#PREVIEW</span>
@@ -340,20 +342,85 @@ button:disabled {
       }
     }
 
-    function handleFileSelect(file, slide, index) {
-      if (file.size > 2 * 1024 * 1024) {
-        showAlert(`File "${file.name}" melebihi batas 2MB. Silakan pilih foto lain.`, false);
+    async function compressImageFile(file, maxDimension = 1440, quality = 0.85) {
+      if (file.size <= 800 * 1024) return file;
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxDimension || height > maxDimension) {
+            if (width > height) {
+              height = Math.round((height * maxDimension) / width);
+              width = maxDimension;
+            } else {
+              width = Math.round((width * maxDimension) / height);
+              height = maxDimension;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const mimeType = file.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+          canvas.toBlob(
+            (blob) => {
+              if (!blob || blob.size >= file.size) {
+                resolve(file);
+                return;
+              }
+              const ext = mimeType === 'image/webp' ? '.webp' : '.jpg';
+              const newName = file.name.replace(/\.[^.]+$/, '') + ext;
+              const compressedFile = new File([blob], newName, { type: mimeType });
+              compressedFile._originalSize = file.size;
+              resolve(compressedFile);
+            },
+            mimeType,
+            quality
+          );
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(file);
+        };
+        img.src = url;
+      });
+    }
+
+    async function handleFileSelect(file, slide, index) {
+      if (file.size > 10 * 1024 * 1024) {
+        showAlert(`File "${file.name}" melebihi batas maksimal 10MB. Silakan pilih foto lain.`, false);
         return;
       }
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
         showAlert(`Format file "${file.name}" tidak didukung. Gunakan JPG, PNG, atau WebP.`, false);
         return;
       }
+
+      slide.isCompressing = true;
       slide.file = file;
       slide.previewUrl = URL.createObjectURL(file);
       activePreviewIndex = index;
       renderSlidesList();
       updateLivePreview();
+
+      try {
+        const processedFile = await compressImageFile(file);
+        slide.file = processedFile;
+        if (slide.previewUrl) URL.revokeObjectURL(slide.previewUrl);
+        slide.previewUrl = URL.createObjectURL(processedFile);
+      } catch (err) {
+        console.warn('[Image Compress Error]', err);
+      } finally {
+        slide.isCompressing = false;
+        renderSlidesList();
+        updateLivePreview();
+      }
     }
 
     function renderSlidesList() {
@@ -531,7 +598,17 @@ button:disabled {
             const fileSize = document.createElement('div');
             fileSize.style.fontSize = 'var(--text-xs)';
             fileSize.style.color = 'var(--color-muted)';
-            fileSize.textContent = `${(slide.file.size / (1024 * 1024)).toFixed(2)} MB`;
+            if (slide.isCompressing) {
+              fileSize.textContent = 'Mengompres foto…';
+              fileSize.style.color = 'var(--color-accent-2)';
+            } else if (slide.file._originalSize && slide.file._originalSize > slide.file.size) {
+              const origMb = (slide.file._originalSize / (1024 * 1024)).toFixed(1);
+              const curKb = Math.round(slide.file.size / 1024);
+              fileSize.textContent = `${curKb} KB (dioptimasi dari ${origMb} MB)`;
+              fileSize.style.color = 'var(--color-success, #22c55e)';
+            } else {
+              fileSize.textContent = `${(slide.file.size / (1024 * 1024)).toFixed(2)} MB`;
+            }
 
             fileMeta.appendChild(fileName);
             fileMeta.appendChild(fileSize);
@@ -556,7 +633,7 @@ button:disabled {
               <div class="dropzone-content">
                 <svg class="dropzone-icon-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 <span class="dropzone-text">+ Pilih Foto Slide ${index + 1}</span>
-                <span class="dropzone-hint">JPG, PNG, WebP (Maks 2MB)</span>
+                <span class="dropzone-hint">JPG, PNG, WebP (Maks 10MB, auto-compress)</span>
               </div>
             `;
 

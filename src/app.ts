@@ -1,6 +1,8 @@
 import dotenv from "dotenv";
 dotenv.config();
 
+import fs from "fs";
+import path from "path";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import crypto from "crypto";
@@ -12,7 +14,10 @@ import {
   getMenfessById,
   updateMenfessStatus,
   getTodayPostedCount,
+  getAdminStats,
+  deleteMenfessRecord,
   type MenfessRecord,
+  type AdminStats,
 } from "./db/schema.js";
 import { moderateContent, checkRateLimit, type ModerationResult } from "./services/moderation.js";
 import { generateMenfessImage, generateMenfessPhotoImage } from "./services/image.js";
@@ -150,6 +155,51 @@ app.get("/styles/admin.css", (c) => {
   return c.text(adminCss, 200, { "Content-Type": "text/css" });
 });
 
+// Static brand assets (Favicon & Logos)
+app.get("/favicon.png", (c) => {
+  const filePath = path.resolve("public/favicon.png");
+  if (fs.existsSync(filePath)) {
+    return c.body(fs.readFileSync(filePath), 200, {
+      "Content-Type": "image/png",
+      "Cache-Control": "public, max-age=86400",
+    });
+  }
+  return c.notFound();
+});
+
+app.get("/favicon.ico", (c) => {
+  const filePath = path.resolve("public/favicon.ico");
+  if (fs.existsSync(filePath)) {
+    return c.body(fs.readFileSync(filePath), 200, {
+      "Content-Type": "image/x-icon",
+      "Cache-Control": "public, max-age=86400",
+    });
+  }
+  return c.notFound();
+});
+
+app.get("/logo.png", (c) => {
+  const filePath = path.resolve("public/logo.png");
+  if (fs.existsSync(filePath)) {
+    return c.body(fs.readFileSync(filePath), 200, {
+      "Content-Type": "image/png",
+      "Cache-Control": "public, max-age=86400",
+    });
+  }
+  return c.notFound();
+});
+
+app.get("/avatar.png", (c) => {
+  const filePath = path.resolve("public/avatar.png");
+  if (fs.existsSync(filePath)) {
+    return c.body(fs.readFileSync(filePath), 200, {
+      "Content-Type": "image/png",
+      "Cache-Control": "public, max-age=86400",
+    });
+  }
+  return c.notFound();
+});
+
 // Music Autocomplete Search (iTunes API with in-memory caching)
 app.get("/api/music/search", async (c) => {
   const q = String(c.req.query("q") || "").trim();
@@ -279,12 +329,12 @@ app.post("/api/menfess", async (c) => {
     return c.json({ success: false, error: "File foto pada slide belum lengkap." }, 400);
   }
 
-  const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+  const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB safety limit
   const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
   for (const file of uploadedFiles) {
     if (file.size > MAX_FILE_SIZE) {
       return c.json(
-        { success: false, error: `Foto "${file.name}" melebihi batas 2MB.` },
+        { success: false, error: `Foto "${file.name}" melebihi batas 5MB.` },
         400
       );
     }
@@ -477,10 +527,20 @@ app.get("/api/admin/menfess", async (c) => {
   }
 
   const status = c.req.query("status") || undefined;
-  const records = await getMenfessList(50, status);
-  const quotaToday = await getTodayPostedCount();
+  const search = c.req.query("q") || undefined;
+  const sortParam = (c.req.query("sort") || "DESC").toUpperCase() === "ASC" ? "ASC" : "DESC";
+  const limit = Math.min(100, Math.max(10, Number(c.req.query("limit") || 50)));
 
-  return c.json({ records, quotaToday });
+  const [records, stats] = await Promise.all([
+    getMenfessList(limit, status, search, sortParam),
+    getAdminStats(),
+  ]);
+
+  return c.json({
+    records,
+    stats,
+    quotaToday: stats.postedToday,
+  });
 });
 
 // 5. Admin: Approve & Post flagged menfess
@@ -610,6 +670,19 @@ app.post("/api/admin/menfess/:id/retry", async (c) => {
     status: "queued",
     message: "Menfess berhasil dimasukkan kembali ke antrean worker.",
   });
+});
+
+// 9. Admin: Delete menfess record permanently from DB
+app.delete("/api/admin/menfess/:id", async (c) => {
+  await ensureDb();
+
+  if (!verifyAdmin(c)) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  const id = c.req.param("id");
+  await deleteMenfessRecord(id);
+  return c.json({ success: true, message: "Menfess berhasil dihapus permanen." });
 });
 
 // 8. Public Preview Render Endpoint

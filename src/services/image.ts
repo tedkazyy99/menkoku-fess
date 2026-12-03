@@ -1,4 +1,5 @@
 import { ImageResponse } from "@vercel/og";
+import { STEMBAYO_AVATAR_DATA_URI } from "./avatar.js";
 
 export interface RenderMenfessOptions {
   content: string;
@@ -37,21 +38,16 @@ function buildCardHeader(id: string, dateStr: string, paddingBottom = "32px") {
             },
             children: [
               {
-                type: "div",
+                type: "img",
                 props: {
+                  src: STEMBAYO_AVATAR_DATA_URI,
                   style: {
                     width: "52px",
                     height: "52px",
                     borderRadius: "8px",
-                    backgroundColor: "#f97316",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontWeight: "900",
-                    fontSize: "28px",
-                    color: "#160a22",
+                    objectFit: "cover",
+                    border: "2px solid #36224c",
                   },
-                  children: "S",
                 },
               },
               {

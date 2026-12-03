@@ -213,6 +213,37 @@ test("Fail-Fast & Resilience Test Suite", async (t) => {
     await db.execute({ sql: "DELETE FROM menfess WHERE id IN (?, ?)", args: [qId, pId] });
   });
 
+  await t.test("admin: list endpoint returns live stats and supports search query", async () => {
+    process.env.ADMIN_PASSWORD = "testpassword123";
+    const searchId = `test_search_${Date.now()}`;
+    await db.execute({
+      sql: `INSERT INTO menfess (id, content, song_query, status, created_at) VALUES (?, ?, ?, ?, ?)`,
+      args: [searchId, "Curhatan rahasia mencari kata unikxyz123", "Nadin Amizah - Rayuan", "queued", Date.now()],
+    });
+
+    const res = await app.request("/api/admin/menfess?q=unikxyz123", {
+      method: "GET",
+      headers: { Authorization: "Bearer testpassword123" },
+    });
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.ok(data.stats, "Stats must be returned");
+    assert.ok(typeof data.stats.queued === "number");
+    assert.ok(data.records.some((r: any) => r.id === searchId), "Search result must contain matching record");
+
+    // Test Delete Endpoint
+    const delRes = await app.request(`/api/admin/menfess/${searchId}`, {
+      method: "DELETE",
+      headers: { Authorization: "Bearer testpassword123" },
+    });
+    assert.equal(delRes.status, 200);
+    const delData = await delRes.json();
+    assert.equal(delData.success, true);
+
+    const check = await getMenfessById(searchId);
+    assert.equal(check, null, "Record must be deleted from database");
+  });
+
   await t.test("security: isValidImageMagicBytes verifies JPEG, PNG, WebP headers and rejects disguises", async () => {
     // Valid JPEG header
     const validJpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
