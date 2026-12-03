@@ -435,9 +435,9 @@ export async function generateMenfessPhotoImage(options: RenderMenfessPhotoOptio
               props: {
                 src: imgSrc,
                 style: {
-                  width: "100%",
-                  height: "880px",
-                  objectFit: "cover",
+                  maxWidth: "100%",
+                  maxHeight: "880px",
+                  objectFit: "contain",
                   borderRadius: "20px",
                   border: "3px solid #36224c",
                 },

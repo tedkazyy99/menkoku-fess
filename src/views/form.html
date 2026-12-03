@@ -121,6 +121,14 @@
           <div id="panelMedia" class="composer-panel" role="tabpanel" aria-labelledby="tabBtnMedia" hidden>
             <div id="mediaSlidesContainer" class="slides-stack"></div>
             <div id="mediaDropzoneWrap"></div>
+            <button type="button" id="addMediaTextSlideBtn" class="btn-add-slide">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Tambah Slide Teks</span>
+            </button>
           </div>
 
           <!-- Tab 3: Songfess -->
@@ -394,6 +402,7 @@
     const mediaDropzoneWrap = document.getElementById('mediaDropzoneWrap');
     const addTextSlideBtn = document.getElementById('addTextSlideBtn');
     const addSongSlideBtn = document.getElementById('addSongSlideBtn');
+    const addMediaTextSlideBtn = document.getElementById('addMediaTextSlideBtn');
     const form = document.getElementById('menfessForm');
     const submitBtn = document.getElementById('submitBtn');
     const btnText = document.getElementById('btnText');
@@ -759,6 +768,9 @@
       if (addSongSlideBtn) {
         addSongSlideBtn.style.display = slides.length >= 5 ? 'none' : 'flex';
       }
+      if (addMediaTextSlideBtn) {
+        addMediaTextSlideBtn.style.display = slides.length >= 5 ? 'none' : 'flex';
+      }
 
       const textIndices = [];
       const imageIndices = [];
@@ -1083,6 +1095,9 @@
     addTextSlideBtn.addEventListener('click', () => addNewTextSlide(false));
     if (addSongSlideBtn) {
       addSongSlideBtn.addEventListener('click', () => addNewTextSlide(true));
+    }
+    if (addMediaTextSlideBtn) {
+      addMediaTextSlideBtn.addEventListener('click', () => addNewTextSlide(true));
     }
 
     prevSlideBtn.addEventListener('click', () => {
