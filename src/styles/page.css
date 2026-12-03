@@ -1021,10 +1021,11 @@ body {
 
 .ig-quote {
   font-size: var(--text-lg);
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--color-ig-quote);
-  font-weight: 400;
-  text-align: center;
+  font-weight: 700;
+  text-align: left;
+  width: 100%;
   word-break: break-word;
   white-space: pre-wrap;
   transition: font-size var(--dur-short) var(--ease-out);
@@ -1106,7 +1107,8 @@ body {
 }
 
 .ig-handle {
-  font-size: var(--text-md);
+  font-family: var(--font-outlier);
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--color-ig-handle);
 }
@@ -1472,6 +1474,7 @@ body {
 }
 
 .ig-songfess-date {
+  font-family: var(--font-outlier);
   font-size: 12px;
   font-weight: 700;
   color: #bef264;
@@ -1528,9 +1531,10 @@ body {
 }
 
 .ig-songfess-kicker {
-  font-size: 13px;
+  font-family: var(--font-outlier);
+  font-size: 12px;
   color: #9d8fa8;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .ig-songfess-title {
