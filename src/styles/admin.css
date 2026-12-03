@@ -711,3 +711,24 @@ html, body {
     flex: 1;
   }
 }
+
+/* Daily Quota Pill in Admin Header */
+.quota-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-card);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper);
+  color: var(--color-accent-2);
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.quota-pill--full {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}

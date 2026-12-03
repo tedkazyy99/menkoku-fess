@@ -24,9 +24,10 @@ class PgDb implements DbExecutor {
   private pool: pg.Pool;
 
   constructor(connectionString: string) {
+    const isLocal = connectionString.includes("localhost") || connectionString.includes("127.0.0.1");
     this.pool = new pg.Pool({
       connectionString,
-      ssl: false,
+      ssl: isLocal ? false : { rejectUnauthorized: false },
       max: 10,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 10000,

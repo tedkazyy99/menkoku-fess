@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 import psycopg
 from psycopg.rows import dict_row
 
-from poster import publish_menfess_with_music
+from poster import publish_menfess_with_music, delete_menfess_media
 
 # Load .env dari root project jika ada
 ROOT_DIR = Path(__file__).parent.parent
@@ -137,6 +137,42 @@ def get_today_posted_count() -> int:
             row = cur.fetchone()
             return int(row[0]) if row else 0
 
+
+def process_takedown_queue():
+    """Proses antrean takedown Instagram ('takedown_queued') via instagrapi."""
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT id, ig_media_id FROM menfess
+                WHERE status = 'takedown_queued'
+                ORDER BY created_at ASC
+                LIMIT 1
+            """)
+            job = cur.fetchone()
+
+    if not job:
+        return
+
+    item_id = job["id"]
+    media_id = job.get("ig_media_id")
+    print(f"\n[Takedown] Memproses takedown IG untuk ID {item_id} (media_id={media_id})...")
+    try:
+        if media_id:
+            delete_menfess_media(media_id)
+        with psycopg.connect(DATABASE_URL) as conn:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    UPDATE menfess
+                    SET status = 'deleted', flag_reason = NULL
+                    WHERE id = %s
+                """, (item_id,))
+                conn.commit()
+        print(f"[Takedown OK] Postingan ID {item_id} berhasil dihapus dari Instagram.")
+    except Exception as err:
+        err_msg = str(err)[:200]
+        print(f"[Takedown Error] ID {item_id}: {err_msg}")
+        mark_job_failed(item_id, f"Gagal takedown IG: {err_msg}")
+
 def run_worker():
     safe_db_info = DATABASE_URL.split("@")[-1] if "@" in DATABASE_URL else "configured"
     print("=" * 60)
@@ -149,6 +185,8 @@ def run_worker():
 
     while True:
         try:
+            process_takedown_queue()
+
             today_count = get_today_posted_count()
             if today_count >= MAX_DAILY_POSTS:
                 print(f"[Quota] Batas harian {today_count}/{MAX_DAILY_POSTS} post tercapai. Menunggu hari berikutnya (cek ulang 60 detik)...")

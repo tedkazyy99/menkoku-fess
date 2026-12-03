@@ -712,10 +712,27 @@ app.post("/api/admin/menfess/:id/takedown", async (c) => {
 
   try {
     if (record.ig_media_id) {
-      await deleteFromInstagram(record.ig_media_id);
+      const hasMetaApi = Boolean(process.env.INSTAGRAM_ACCOUNT_ID && process.env.META_ACCESS_TOKEN);
+      if (hasMetaApi) {
+        try {
+          await deleteFromInstagram(record.ig_media_id);
+          await updateMenfessStatus(id, "deleted");
+          return c.json({ success: true, status: "deleted", message: "Postingan berhasil di-takedown dari Instagram." });
+        } catch (metaErr: any) {
+          console.warn("[Takedown Meta Fallback -> Worker]", metaErr?.message || metaErr);
+        }
+      }
+
+      await updateMenfessStatus(id, "takedown_queued");
+      return c.json({
+        success: true,
+        status: "takedown_queued",
+        message: "Permintaan takedown IG dimasukkan ke antrean worker.",
+      });
     }
+
     await updateMenfessStatus(id, "deleted");
-    return c.json({ success: true });
+    return c.json({ success: true, status: "deleted", message: "Menfess ditandai terhapus." });
   } catch (err: any) {
     return c.json({ success: false, error: err.message }, 500);
   }
@@ -759,13 +776,31 @@ app.delete("/api/admin/menfess/:id", async (c) => {
   return c.json({ success: true, message: "Menfess berhasil dihapus permanen." });
 });
 
-// 8. Public Preview Render Endpoint
+// 8. Public Preview Render Endpoint (rate-limited & length-capped)
+const previewHits = new Map<string, number[]>();
+const PREVIEW_WINDOW_MS = 60_000;
+const PREVIEW_MAX_HITS = 15;
+
 app.get("/api/render-preview", async (c) => {
-  const text = c.req.query("text") || "Ini adalah contoh preview tampilan menfess.";
-  const songTitleParam = c.req.query("song_title") || "";
-  const songArtistParam = c.req.query("song_artist") || "";
-  const songArtworkParam = c.req.query("song_artwork") || "";
-  const songQueryParam = c.req.query("song_query") || "";
+  const ip = getClientIp(c);
+  const now = Date.now();
+  const recent = (previewHits.get(ip) || []).filter((t) => now - t < PREVIEW_WINDOW_MS);
+  if (recent.length >= PREVIEW_MAX_HITS) {
+    return c.json({ error: "Terlalu banyak permintaan preview." }, 429);
+  }
+  recent.push(now);
+  previewHits.set(ip, recent);
+  if (previewHits.size > 500) {
+    for (const [k, times] of previewHits.entries()) {
+      if (times.every((t) => now - t >= PREVIEW_WINDOW_MS)) previewHits.delete(k);
+    }
+  }
+
+  const text = String(c.req.query("text") || "Ini adalah contoh preview tampilan menfess.").slice(0, 800);
+  const songTitleParam = String(c.req.query("song_title") || "").slice(0, 150);
+  const songArtistParam = String(c.req.query("song_artist") || "").slice(0, 150);
+  const songArtworkParam = String(c.req.query("song_artwork") || "").slice(0, 500);
+  const songQueryParam = String(c.req.query("song_query") || "").slice(0, 150);
 
   let song: SongCardMeta | null = null;
   if (songTitleParam || songQueryParam) {

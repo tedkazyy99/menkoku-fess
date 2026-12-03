@@ -140,3 +140,14 @@ def publish_menfess_with_music(
                     p.unlink()
             except Exception as e:
                 print(f"[Cleanup Warning] Gagal menghapus {p}: {e}")
+
+
+def delete_menfess_media(media_id: str) -> bool:
+    """Hapus postingan Instagram berdasarkan media_id menggunakan instagrapi."""
+    cl = get_client()
+    ok = cl.media_delete(str(media_id))
+    try:
+        cl.dump_settings(SESSION_FILE)
+    except Exception:
+        pass
+    return bool(ok)

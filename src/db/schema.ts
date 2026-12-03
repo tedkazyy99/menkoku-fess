@@ -3,7 +3,7 @@ import { db } from "./client.js";
 export interface MenfessRecord {
   id: string;
   content: string;
-  status: "pending" | "posted" | "flagged" | "rejected" | "deleted" | "queued" | "processing" | "failed";
+  status: "pending" | "posted" | "flagged" | "rejected" | "deleted" | "queued" | "processing" | "failed" | "takedown_queued";
   image_url: string | null;
   ig_media_id: string | null;
   ig_permalink: string | null;

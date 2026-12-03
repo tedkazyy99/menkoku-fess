@@ -15,12 +15,24 @@ export interface RenderMenfessOptions {
   song?: SongCardMeta | null;
 }
 
+export function isAllowedArtworkUrl(artworkUrl?: string): boolean {
+  if (!artworkUrl) return false;
+  try {
+    const parsed = new URL(artworkUrl);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    return host === "mzstatic.com" || host.endsWith(".mzstatic.com");
+  } catch {
+    return false;
+  }
+}
+
 async function fetchArtworkDataUri(artworkUrl?: string): Promise<string | null> {
-  if (!artworkUrl || !artworkUrl.startsWith("http")) return null;
+  if (!isAllowedArtworkUrl(artworkUrl)) return null;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 3000);
   try {
-    const res = await fetch(artworkUrl, { signal: controller.signal });
+    const res = await fetch(artworkUrl!, { signal: controller.signal, redirect: "error" });
     if (!res.ok) return null;
     const contentType = res.headers.get("content-type") || "image/jpeg";
     if (!contentType.startsWith("image/")) return null;
@@ -161,7 +173,7 @@ function buildTicketCardShell(opts: {
                       type: "span",
                       props: {
                         style: {
-                          fontSize: "20px",
+                          fontSize: "24px",
                           fontFamily: '"Silkscreen", monospace',
                           fontWeight: "700",
                           color: "#f97316",
@@ -173,7 +185,7 @@ function buildTicketCardShell(opts: {
                       type: "span",
                       props: {
                         style: {
-                          fontSize: "18px",
+                          fontSize: "20px",
                           color: "#9d8fa8",
                         },
                         children: "Kirim pesan via link di bio",
@@ -199,13 +211,13 @@ export async function generateMenfessImage(options: RenderMenfessOptions): Promi
   });
 
   // Dynamic font sizing based on content length
-  let fontSize = 40;
+  let fontSize = 46;
   if (content.length > 350) {
-    fontSize = 28;
+    fontSize = 32;
   } else if (content.length > 200) {
-    fontSize = 34;
+    fontSize = 38;
   } else if (content.length < 80) {
-    fontSize = 48;
+    fontSize = 58;
   }
 
   const bodyChildren: any[] = [];
@@ -218,8 +230,8 @@ export async function generateMenfessImage(options: RenderMenfessOptions): Promi
           props: {
             src: artworkDataUri,
             style: {
-              width: "212px",
-              height: "212px",
+              width: "236px",
+              height: "236px",
               borderRadius: "20px",
               objectFit: "cover",
               border: "3px solid #36224c",
@@ -231,15 +243,15 @@ export async function generateMenfessImage(options: RenderMenfessOptions): Promi
           type: "div",
           props: {
             style: {
-              width: "212px",
-              height: "212px",
+              width: "236px",
+              height: "236px",
               borderRadius: "20px",
               backgroundColor: "#261633",
               border: "3px solid #36224c",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "72px",
+              fontSize: "78px",
               color: "#bef264",
               position: "relative",
             },
@@ -253,7 +265,7 @@ export async function generateMenfessImage(options: RenderMenfessOptions): Promi
         style: {
           display: "flex",
           alignItems: "center",
-          gap: "32px",
+          gap: "34px",
           marginTop: "32px",
         },
         children: [
@@ -263,8 +275,8 @@ export async function generateMenfessImage(options: RenderMenfessOptions): Promi
               style: {
                 display: "flex",
                 position: "relative",
-                width: "222px",
-                height: "222px",
+                width: "248px",
+                height: "248px",
                 flexShrink: 0,
               },
               children: [
@@ -275,8 +287,8 @@ export async function generateMenfessImage(options: RenderMenfessOptions): Promi
                       position: "absolute",
                       top: "12px",
                       left: "12px",
-                      width: "212px",
-                      height: "212px",
+                      width: "236px",
+                      height: "236px",
                       borderRadius: "20px",
                       backgroundColor: "#f97316",
                     },
@@ -300,7 +312,7 @@ export async function generateMenfessImage(options: RenderMenfessOptions): Promi
                   type: "span",
                   props: {
                     style: {
-                      fontSize: "18px",
+                      fontSize: "22px",
                       fontFamily: '"Silkscreen", monospace',
                       color: "#9d8fa8",
                       fontWeight: "700",
@@ -312,7 +324,7 @@ export async function generateMenfessImage(options: RenderMenfessOptions): Promi
                   type: "span",
                   props: {
                     style: {
-                      fontSize: "38px",
+                      fontSize: "44px",
                       fontWeight: "700",
                       color: "#f5f0fa",
                       lineHeight: "1.18",
@@ -326,7 +338,7 @@ export async function generateMenfessImage(options: RenderMenfessOptions): Promi
                   type: "span",
                   props: {
                     style: {
-                      fontSize: "26px",
+                      fontSize: "30px",
                       fontWeight: "700",
                       color: "#bef264",
                       marginTop: "8px",

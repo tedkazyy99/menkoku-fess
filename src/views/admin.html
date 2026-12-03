@@ -24,6 +24,7 @@
       </div>
 
       <div class="admin-header-actions">
+        <span id="quotaBadge" class="quota-pill" title="Postingan terbit hari ini">0/20 hari ini</span>
         <button id="refreshBtn" class="admin-btn admin-btn--secondary icon-btn" title="Refresh data" aria-label="Refresh data">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
@@ -195,8 +196,14 @@
       loadData();
     });
 
-    // Auto-refresh periodically in background every 20 seconds
-    setInterval(loadData, 20000);
+    // Auto-refresh periodically in background every 20 seconds (paused when modals are open)
+    setInterval(() => {
+      const lightboxOpen = !document.getElementById('lightboxModal').hasAttribute('hidden');
+      const settingsOpen = !document.getElementById('settingsModal').hasAttribute('hidden');
+      if (!document.hidden && !lightboxOpen && !settingsOpen) {
+        loadData();
+      }
+    }, 20000);
 
     function getHeaders() {
       return {
@@ -238,15 +245,21 @@
         }
 
         const data = await res.json();
-        renderBadges(data.stats || {});
+        renderBadges(data.stats || {}, data.quotaToday);
         renderList(data.records || []);
       } catch (err) {
         container.innerHTML = `<div class="empty-state">Gagal memuat data. Periksa koneksi backend.</div>`;
       }
     }
 
-    function renderBadges(stats) {
+    function renderBadges(stats, quotaToday) {
       const activeQueue = (stats.queued || 0) + (stats.processing || 0);
+      const todayCount = Number(quotaToday ?? stats.postedToday ?? 0);
+      const quotaBadge = document.getElementById('quotaBadge');
+      if (quotaBadge) {
+        quotaBadge.textContent = `${todayCount}/20 hari ini`;
+        quotaBadge.classList.toggle('quota-pill--full', todayCount >= 20);
+      }
       document.getElementById('badgeAll').textContent = stats.total || 0;
       document.getElementById('badgeQueued').textContent = activeQueue;
       document.getElementById('badgeFlagged').textContent = stats.flagged || 0;
@@ -294,6 +307,10 @@
           badgeMod = 'status-badge--failed';
           badgeLabel = 'GAGAL';
           cardMod = 'record-card--failed';
+        } else if (r.status === 'takedown_queued') {
+          badgeMod = 'status-badge--flagged';
+          badgeLabel = 'MENUNGGU TAKEDOWN';
+          cardMod = 'record-card--flagged';
         }
 
         const dateCreated = new Date(Number(r.created_at)).toLocaleString('id-ID');
@@ -360,11 +377,11 @@
 
             <div class="record-actions">
               <div class="record-links">
-                ${r.ig_permalink ? `
-                  <a href="${r.ig_permalink}" target="_blank" rel="noopener noreferrer">Buka di Instagram ↗</a>
+                ${sanitizeHttpUrl(r.ig_permalink) ? `
+                  <a href="${sanitizeHttpUrl(r.ig_permalink)}" target="_blank" rel="noopener noreferrer">Buka di Instagram ↗</a>
                 ` : ''}
-                ${r.image_url ? `
-                  <a href="${r.image_url}" target="_blank" rel="noopener noreferrer">Buka Kartu ↗</a>
+                ${sanitizeHttpUrl(r.image_url) ? `
+                  <a href="${sanitizeHttpUrl(r.image_url)}" target="_blank" rel="noopener noreferrer">Buka Kartu ↗</a>
                 ` : ''}
               </div>
 
@@ -406,6 +423,15 @@
                   <button onclick="takedownMenfess('${r.id}')" class="admin-btn admin-btn--danger">
                     Takedown IG
                   </button>
+                  <button onclick="deleteMenfess('${r.id}')" class="admin-btn admin-btn--secondary">
+                    Hapus
+                  </button>
+                ` : ''}
+
+                ${r.status === 'takedown_queued' ? `
+                  <span class="quota-label" style="display: inline-flex; align-items: center; color: var(--color-accent-2);">
+                    Menunggu worker takedown…
+                  </span>
                 ` : ''}
 
                 ${r.status === 'rejected' ? `
@@ -430,6 +456,13 @@
     function escapeAttr(text) {
       if (!text) return '';
       return String(text).replace(/"/g, '&quot;');
+    }
+
+    function sanitizeHttpUrl(url) {
+      if (!url) return '';
+      const trimmed = String(url).trim();
+      if (!/^https?:\/\//i.test(trimmed)) return '';
+      return escapeAttr(trimmed);
     }
 
     function openLightbox(url, slideNum, total) {
@@ -541,7 +574,7 @@
         });
         const data = await res.json();
         if (data.success) {
-          showToast('Postingan berhasil di-takedown dari Instagram.');
+          showToast(data.message || 'Postingan berhasil di-takedown dari Instagram.');
           loadData();
         } else {
           showToast(data.error || 'Gagal takedown.', 'error');

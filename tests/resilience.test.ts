@@ -7,7 +7,7 @@ import { db } from "../src/db/client.js";
 import { app, isValidImageMagicBytes } from "../src/app.js";
 import { getMenfessById } from "../src/db/schema.js";
 import { getSalt } from "../src/services/moderation.js";
-import { generateMenfessImage } from "../src/services/image.js";
+import { generateMenfessImage, isAllowedArtworkUrl } from "../src/services/image.js";
 
 test("Fail-Fast & Resilience Test Suite", async (t) => {
   await t.test("storage: throws real error when credentials are missing", async () => {
@@ -336,5 +336,14 @@ test("Fail-Fast & Resilience Test Suite", async (t) => {
     const previewBuf = new Uint8Array(await previewRes.arrayBuffer());
     assert.equal(previewBuf[0], 0x89);
     assert.equal(previewBuf[1], 0x50);
+  });
+
+  await t.test("security: isAllowedArtworkUrl blocks internal/non-mzstatic URLs and allows Apple CDN", () => {
+    assert.equal(isAllowedArtworkUrl("https://is1-ssl.mzstatic.com/image/thumb/cover.jpg"), true);
+    assert.equal(isAllowedArtworkUrl("http://is1-ssl.mzstatic.com/image/thumb/cover.jpg"), false);
+    assert.equal(isAllowedArtworkUrl("http://127.0.0.1:8080/secret"), false);
+    assert.equal(isAllowedArtworkUrl("http://169.254.169.254/latest/meta-data/"), false);
+    assert.equal(isAllowedArtworkUrl("https://evil.com/mzstatic.com.jpg"), false);
+    assert.equal(isAllowedArtworkUrl("javascript:alert(1)"), false);
   });
 });
