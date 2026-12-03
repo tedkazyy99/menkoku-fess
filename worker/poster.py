@@ -14,6 +14,7 @@ def get_client() -> Client:
         )
     
     cl = Client()
+    cl.delay_range = [2, 5]
     cl.load_settings(SESSION_FILE)
     return cl
 

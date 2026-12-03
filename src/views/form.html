@@ -1,49 +1,56 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Kirim curhatan atau pesan anonim di Menfesskan, otomatis disiarkan ke feed Instagram.">
-  <title>Menfesskan: Terminal Suara Anonim</title>
+  <meta name="description"
+    content="Kirim curhatan atau pesan anonim di Menfesskan, otomatis disiarkan ke feed Instagram.">
+  <title>fesstembayo</title>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chivo:wght@400;700;900&family=Silkscreen:wght@700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@600;700&family=Chivo:wght@400;700;900&family=Silkscreen:wght@700&display=swap"
+    rel="stylesheet">
   <style>
-/* Hallmark · shape: Workbench · genre: playful · theme: Arcade (deal 3/3, seed retro-menfess-confession-platform-4983·637d30ec·2026-11-21·r0) · redesign: full
+    /* Hallmark · shape: Workbench · genre: playful · theme: Arcade (deal 3/3, seed retro-menfess-confession-platform-4983·637d30ec·2026-11-21·r0) · redesign: full
  * hero: Stage · nav: none · footer: mast · imagery: none · signature: tactile arcade confession station · arcade: ember/grille
  * axes: dark/pixel/chromatic-ember · posture: full-palette · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: S, strict tokenized arcade surface */
-@import url("/styles/page.css");
+    /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: S, strict tokenized arcade surface */
+    @import url("/styles/page.css");
 
-html, body {
-  overflow-x: clip;
-}
+    html,
+    body {
+      overflow-x: clip;
+    }
 
-:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
+    :focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+    }
 
-button:active {
-  translate: 2px 2px;
-}
+    button:active {
+      translate: 2px 2px;
+    }
 
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
   </style>
 </head>
+
 <body class="crt">
   <!-- Main Viewport -->
   <main class="main-wrapper">
     <!-- Hero Lead -->
     <div class="hero-lead">
-      <h1 class="hero-title">Kirim Pesan ke Feed</h1>
+      <h1 class="hero-title">Kirim Pesan ke Feed · 100% Free</h1>
       <p class="hero-subtitle">
-        Tulis curhatan, unek-unek, atau kirim lagu favorit tanpa nama di stembayofess. Otomatis diposting ke feed Instagram.
+        Tulis curhatan, unek-unek, atau kirim lagu favorit anonim di <u>stembayomenfess</u>. Otomatis diposting ke feed
+        Instagram.
       </p>
     </div>
 
@@ -59,55 +66,132 @@ button:disabled {
         <div id="alertBox" class="radio-alert" hidden role="alert"></div>
 
         <form id="menfessForm" class="field-group" enctype="multipart/form-data">
-          <!-- 1. Dynamic Slide Builder -->
-          <div class="field-group">
-            <div class="field-header">
-              <label class="field-label">Slide Postingan IG</label>
-              <span id="slideBadge" class="char-counter">1/5</span>
-            </div>
-
-            <!-- Dynamic Slides Stack Container -->
-            <div id="slidesContainer" class="slides-stack"></div>
-
-            <!-- Add Slide Action Button -->
-            <button type="button" id="addSlideBtn" class="btn-add-slide">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              <span>Tambah Slide</span>
+          <!-- Segmented 3-Tab Composer -->
+          <div class="composer-tabs" role="tablist" aria-label="Kategori Menfess">
+            <button type="button" class="composer-tab is-active" role="tab" aria-selected="true" data-tab="text"
+              id="tabBtnText">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="21" y1="10" x2="3" y2="10" />
+                <line x1="21" y1="6" x2="3" y2="6" />
+                <line x1="21" y1="14" x2="3" y2="14" />
+                <line x1="15" y1="18" x2="3" y2="18" />
+              </svg>
+              <span>Teks</span>
+              <span id="tabBadgeText" class="composer-tab-badge" hidden>0</span>
+            </button>
+            <button type="button" class="composer-tab" role="tab" aria-selected="false" data-tab="media"
+              id="tabBtnMedia">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <span>Media</span>
+              <span id="tabBadgeMedia" class="composer-tab-badge" hidden>0</span>
+            </button>
+            <button type="button" class="composer-tab" role="tab" aria-selected="false" data-tab="songfess"
+              id="tabBtnSongfess">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+              <span>Songfess</span>
+              <span id="tabBadgeSong" class="composer-tab-badge" hidden>1</span>
             </button>
           </div>
 
-          <!-- 2. Songfess (Lagu Pengiring Postingan) -->
-          <div class="field-group">
-            <div class="field-header">
-              <label for="songQuery" class="field-label">Musik:</label>
-            </div>
-            <div class="song-input-wrapper">
-              <div class="input-with-icon">
-                <svg class="input-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                <input
-                  type="text"
-                  id="songQuery"
-                  name="song_query"
-                  class="radio-input"
-                  placeholder="Cari lagu atau ketik artis - judul…"
-                  maxlength="150"
-                  autocomplete="off"
-                />
+          <!-- Tab 1: Teks -->
+          <div id="panelText" class="composer-panel" role="tabpanel" aria-labelledby="tabBtnText">
+            <div id="textSlidesContainer" class="slides-stack"></div>
+            <button type="button" id="addTextSlideBtn" class="btn-add-slide">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Tambah Slide Teks</span>
+            </button>
+          </div>
+
+          <!-- Tab 2: Media -->
+          <div id="panelMedia" class="composer-panel" role="tabpanel" aria-labelledby="tabBtnMedia" hidden>
+            <div id="mediaSlidesContainer" class="slides-stack"></div>
+            <div id="mediaDropzoneWrap"></div>
+          </div>
+
+          <!-- Tab 3: Songfess -->
+          <div id="panelSongfess" class="composer-panel" role="tabpanel" aria-labelledby="tabBtnSongfess" hidden>
+            <div class="field-group">
+              <div class="field-header">
+                <label for="songQuery" class="field-label">Lagu Pengiring</label>
               </div>
-              <div id="songAutocompleteList" class="song-autocomplete-box" hidden></div>
-            </div>
-            <!-- Selected Song Album Badge -->
-            <div id="selectedSongBadge" class="selected-song-badge" style="display: none;">
-              <img id="selectedSongImg" class="selected-song-img" alt="Cover Album" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" />
-              <div class="selected-song-meta">
-                <span id="selectedSongTitle" class="selected-song-title"></span>
-                <span id="selectedSongArtist" class="selected-song-artist"></span>
+              <div class="song-input-wrapper">
+                <div class="input-with-icon">
+                  <svg class="input-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+                    <path d="M9 18V5l12-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="16" r="3" />
+                  </svg>
+                  <input type="text" id="songQuery" name="song_query" class="radio-input"
+                    placeholder="Cari lagu atau ketik artis - judul…" maxlength="150" autocomplete="off" />
+                </div>
+                <div id="songAutocompleteList" class="song-autocomplete-box" hidden></div>
               </div>
-              <button type="button" id="clearSongBtn" class="selected-song-clear" title="Hapus lagu" aria-label="Hapus lagu">×</button>
+              <!-- Selected Song Album Badge -->
+              <div id="selectedSongBadge" class="selected-song-badge" style="display: none;">
+                <img id="selectedSongImg" class="selected-song-img" alt="Cover Album"
+                  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" />
+                <div class="selected-song-meta">
+                  <span id="selectedSongTitle" class="selected-song-title"></span>
+                  <span id="selectedSongArtist" class="selected-song-artist"></span>
+                </div>
+                <button type="button" id="clearSongBtn" class="selected-song-clear" title="Hapus lagu"
+                  aria-label="Hapus lagu">×</button>
+              </div>
+              <p class="songfess-hint">Opsional: lagu yang dipilih otomatis ikut terpasang pada menfess Teks atau Media
+                kamu.</p>
+            </div>
+            <div class="field-group">
+              <div class="field-header">
+                <label for="songMessageInput" class="field-label">Pesan Songfess</label>
+                <span id="songMessageCounter" class="char-counter">0/800</span>
+              </div>
+              <textarea id="songMessageInput" class="radio-textarea" rows="4" maxlength="800"
+                placeholder="Tulis pesan untuk lagu ini (tersinkron otomatis dengan tab Teks)…"></textarea>
+            </div>
+            <button type="button" id="addSongSlideBtn" class="btn-add-slide">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Tambah Slide Teks</span>
+            </button>
+          </div>
+
+          <!-- Summary Strip -->
+          <div class="composer-summary">
+            <div class="summary-cell">
+              <span class="summary-label">Jenis</span>
+              <span id="summaryType" class="summary-value">Teks</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">Jadi</span>
+              <span id="summarySlides" class="summary-value">1 slide</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">Status</span>
+              <span class="summary-value summary-value--accent">Gratis · Anonim</span>
             </div>
           </div>
 
-          <!-- 3. Submit CTA -->
+          <!-- Submit CTA -->
           <button type="submit" id="submitBtn" class="btn-broadcast">
             <span id="btnText">Kirim Menfess</span>
           </button>
@@ -117,9 +201,12 @@ button:disabled {
         <div class="rules-card">
           <div class="rules-card-title">Ketentuan Kirim & Keamanan:</div>
           <ul class="rules-list">
-            <li><strong>Anti-Doxxing:</strong> Dilarang mencantumkan nomor telepon, alamat, atau akun pribadi orang lain.</li>
-            <li><strong>Kurasi Otomatis:</strong> Pesan yang lolos filter otomatis langsung dijadwalkan ke Instagram.</li>
-            <li><strong>Takedown Cepat:</strong> Konten merugikan dapat dihapus maksimal 1x24 jam via pesan resmi moderator.</li>
+            <li><strong>Anti-Doxxing:</strong> Dilarang mencantumkan nomor telepon, alamat, atau akun pribadi orang
+              lain.</li>
+            <li><strong>Kurasi Otomatis:</strong> Pesan yang lolos filter otomatis langsung dijadwalkan ke Instagram.
+            </li>
+            <li><strong>Takedown Cepat:</strong> Konten merugikan dapat dihapus maksimal 1x24 jam via pesan resmi
+              moderator.</li>
           </ul>
         </div>
       </section>
@@ -127,13 +214,13 @@ button:disabled {
       <!-- Right Column: Real-Time Live Instagram Monitor -->
       <aside class="preview-sticky" aria-label="Pratinjau Kartu Feed Instagram">
         <div class="preview-bar-header">
-          <span class="preview-label">Monitor feed 1:1</span>
+          <span class="preview-label">Monitor feed 4:5</span>
           <span class="preview-sync-status"><span class="beacon-dot"></span> Sinkronisasi aktif</span>
         </div>
 
-        <div class="ig-card-container">
-          <!-- Card Header -->
-          <div class="ig-card-header">
+        <div class="ig-card-container" id="igCardContainer">
+          <!-- Card Header (Normal Mode) -->
+          <div class="ig-card-header" id="liveNormalHeader">
             <div class="ig-author">
               <img src="/logo.png" class="ig-avatar" alt="Stembayo Menfess" />
               <div class="ig-title-box">
@@ -144,19 +231,47 @@ button:disabled {
             <span class="ig-date" id="liveDate">21 Nov 2026</span>
           </div>
 
+          <!-- Songfess Ticket Header & Hero (Songfess Mode) -->
+          <div class="ig-songfess-top" id="liveSongfessTop" style="display: none;">
+            <span class="ig-songfess-date" id="liveSongfessDate">21 Nov 2026</span>
+            <span class="ig-id">#PREVIEW</span>
+          </div>
+          <div class="ig-songfess-hero" id="liveSongfessHero" style="display: none;">
+            <div class="ig-songfess-cover-wrap">
+              <div class="ig-songfess-cover-shadow"></div>
+              <img id="liveSongfessCoverImg" class="ig-songfess-cover-img" alt="Cover Album"
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" style="display: none;" />
+              <div id="liveSongfessCoverFallback" class="ig-songfess-cover-fallback">♫</div>
+            </div>
+            <div class="ig-songfess-meta">
+              <span class="ig-songfess-kicker">Lagu untukmu</span>
+              <span class="ig-songfess-title" id="liveSongfessTitle">Judul Lagu</span>
+              <span class="ig-songfess-artist" id="liveSongfessArtist">Nama Artis</span>
+            </div>
+          </div>
+
           <!-- Card Body -->
           <div class="ig-body">
-            <div class="ig-quote" id="liveQuote">“Tulis pesanmu di sebelah kiri untuk melihat pratinjau kartu Instagram…”</div>
+            <div class="ig-quote" id="liveQuote">“Tulis pesanmu di sebelah kiri untuk melihat pratinjau kartu
+              Instagram…”</div>
             <div class="ig-photo-preview-wrap" id="livePhotoWrap" style="display: none;">
-              <img id="livePhotoImg" class="ig-photo-preview" alt="Pratinjau foto slide" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" style="display: none;" />
-              <div id="livePhotoPlaceholder" class="ig-photo-placeholder" style="display: none;">Pilih foto pada slide untuk melihat pratinjau</div>
+              <img id="livePhotoImg" class="ig-photo-preview" alt="Pratinjau foto slide"
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" style="display: none;" />
+              <div id="livePhotoPlaceholder" class="ig-photo-placeholder" style="display: none;">Pilih foto pada slide
+                untuk melihat pratinjau</div>
             </div>
           </div>
 
           <!-- Live Music Bar (Muncul bila lagu diisi) -->
           <div class="ig-music-bar" id="liveMusicBar" style="display: none;">
-            <img id="liveMusicThumb" class="ig-music-thumb" alt="Album Cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" style="display: none;" />
-            <svg id="liveMusicIcon" class="ig-music-icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <img id="liveMusicThumb" class="ig-music-thumb" alt="Album Cover"
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" style="display: none;" />
+            <svg id="liveMusicIcon" class="ig-music-icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
             <span class="ig-music-text" id="liveMusicTitle">Lagu</span>
           </div>
 
@@ -171,11 +286,17 @@ button:disabled {
         <div class="preview-carousel-meta">
           <div class="preview-nav-controls">
             <button type="button" id="prevSlideBtn" class="carousel-nav-btn" aria-label="Slide sebelumnya" disabled>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
             </button>
             <span id="carouselSummary">1/1</span>
             <button type="button" id="nextSlideBtn" class="carousel-nav-btn" aria-label="Slide berikutnya" disabled>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
             </button>
           </div>
           <div class="carousel-dots" id="carouselDots">
@@ -187,7 +308,8 @@ button:disabled {
 
     <!-- Footer -->
     <footer class="radio-footer">
-      <span>100% Bebas Jejak Digital: Identitas, alamat IP, dan riwayat akun tidak pernah disimpan atau dipublikasikan.</span>
+      <span>100% Bebas Jejak Digital: Identitas, alamat IP, dan riwayat akun tidak pernah disimpan atau
+        dipublikasikan.</span>
       <button type="button" id="openLegalModal" class="legal-btn">
         Ketentuan & Takedown
       </button>
@@ -204,19 +326,25 @@ button:disabled {
       <div class="modal-body">
         <p>
           <strong>1. Tanggung Jawab Pengirim (UU ITE)</strong><br>
-          Berdasarkan ketentuan hukum yang berlaku, setiap pesan yang dikirimkan merupakan tanggung jawab mutlak pengirim. Menfesskan hanya bertindak sebagai media penerus dan tidak memproduksi isi pesan.
+          Berdasarkan ketentuan hukum yang berlaku, setiap pesan yang dikirimkan merupakan tanggung jawab mutlak
+          pengirim. Menfesskan hanya bertindak sebagai media penerus dan tidak memproduksi isi pesan.
         </p>
         <p>
           <strong>2. Larangan Doxxing & Pelindungan Data (UU PDP)</strong><br>
-          Dilarang keras menyebarkan data pribadi, nomor ponsel, alamat rumah, atau identitas privat pihak ketiga tanpa persetujuan tertulis.
+          Dilarang keras menyebarkan data pribadi, nomor ponsel, alamat rumah, atau identitas privat pihak ketiga tanpa
+          persetujuan tertulis.
         </p>
         <p>
           <strong>3. Prosedur Permintaan Takedown Konten</strong><br>
-          Pihak yang merasa dirugikan atas penayangan menfess berhak mengajukan permohonan takedown kapan saja melalui pesan langsung (DM) ke akun Instagram resmi kami dengan menyertakan kode ID menfess. Moderator akan menghapus postingan maksimal 1x24 jam kerja.
+          Pihak yang merasa dirugikan atas penayangan menfess berhak mengajukan permohonan takedown kapan saja melalui
+          pesan langsung (DM) ke akun Instagram resmi kami dengan menyertakan kode ID menfess. Moderator akan menghapus
+          postingan maksimal 1x24 jam kerja.
         </p>
       </div>
-      <div style="display: flex; justify-content: flex-end; padding-top: var(--space-xs); border-top: var(--rule-bar) solid var(--color-rule);">
-        <button type="button" id="confirmLegalBtn" class="btn-broadcast" style="width: auto; min-height: 42px; padding: 0 var(--space-lg); font-size: var(--text-sm);">
+      <div
+        style="display: flex; justify-content: flex-end; padding-top: var(--space-xs); border-top: var(--rule-bar) solid var(--color-rule);">
+        <button type="button" id="confirmLegalBtn" class="btn-broadcast"
+          style="width: auto; min-height: 42px; padding: 0 var(--space-lg); font-size: var(--text-sm);">
           Saya Mengerti
         </button>
       </div>
@@ -225,15 +353,39 @@ button:disabled {
 
   <script>
     const songInput = document.getElementById('songQuery');
-    const slideBadge = document.getElementById('slideBadge');
-    const slidesContainer = document.getElementById('slidesContainer');
-    const addSlideBtn = document.getElementById('addSlideBtn');
+    const songMessageInput = document.getElementById('songMessageInput');
+    const songMessageCounter = document.getElementById('songMessageCounter');
+    const textSlidesContainer = document.getElementById('textSlidesContainer');
+    const mediaSlidesContainer = document.getElementById('mediaSlidesContainer');
+    const mediaDropzoneWrap = document.getElementById('mediaDropzoneWrap');
+    const addTextSlideBtn = document.getElementById('addTextSlideBtn');
+    const addSongSlideBtn = document.getElementById('addSongSlideBtn');
     const form = document.getElementById('menfessForm');
     const submitBtn = document.getElementById('submitBtn');
     const btnText = document.getElementById('btnText');
     const alertBox = document.getElementById('alertBox');
 
+    // Tab & Summary elements
+    const tabBtns = document.querySelectorAll('.composer-tab');
+    const panelText = document.getElementById('panelText');
+    const panelMedia = document.getElementById('panelMedia');
+    const panelSongfess = document.getElementById('panelSongfess');
+    const tabBadgeText = document.getElementById('tabBadgeText');
+    const tabBadgeMedia = document.getElementById('tabBadgeMedia');
+    const tabBadgeSong = document.getElementById('tabBadgeSong');
+    const summaryType = document.getElementById('summaryType');
+    const summarySlides = document.getElementById('summarySlides');
+
     // Live Preview elements
+    const igCardContainer = document.getElementById('igCardContainer');
+    const liveNormalHeader = document.getElementById('liveNormalHeader');
+    const liveSongfessTop = document.getElementById('liveSongfessTop');
+    const liveSongfessDate = document.getElementById('liveSongfessDate');
+    const liveSongfessHero = document.getElementById('liveSongfessHero');
+    const liveSongfessCoverImg = document.getElementById('liveSongfessCoverImg');
+    const liveSongfessCoverFallback = document.getElementById('liveSongfessCoverFallback');
+    const liveSongfessTitle = document.getElementById('liveSongfessTitle');
+    const liveSongfessArtist = document.getElementById('liveSongfessArtist');
     const liveQuote = document.getElementById('liveQuote');
     const livePhotoWrap = document.getElementById('livePhotoWrap');
     const livePhotoImg = document.getElementById('livePhotoImg');
@@ -258,16 +410,123 @@ button:disabled {
       { id: 'slide_' + Date.now(), type: 'text', content: '', file: null, previewUrl: '' }
     ];
     let activePreviewIndex = 0;
+    let activeTab = 'text';
+
+    function setActiveTab(tab) {
+      activeTab = tab;
+      tabBtns.forEach((btn) => {
+        const isTarget = btn.dataset.tab === tab;
+        btn.classList.toggle('is-active', isTarget);
+        btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+      });
+      panelText.hidden = tab !== 'text';
+      panelMedia.hidden = tab !== 'media';
+      panelSongfess.hidden = tab !== 'songfess';
+
+      if (tab === 'text' || tab === 'songfess') {
+        const idx = slides.findIndex((s) => s.type === 'text');
+        if (idx !== -1 && (!slides[activePreviewIndex] || slides[activePreviewIndex].type !== 'text')) {
+          activePreviewIndex = idx;
+          highlightActiveCard();
+          updateLivePreview();
+        }
+      } else if (tab === 'media') {
+        const idx = slides.findIndex((s) => s.type === 'image');
+        if (idx !== -1 && (!slides[activePreviewIndex] || slides[activePreviewIndex].type !== 'image')) {
+          activePreviewIndex = idx;
+          highlightActiveCard();
+          updateLivePreview();
+        }
+      }
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    });
+
+    function updateSummaryAndBadges() {
+      const filledTexts = slides.filter((s) => s.type === 'text' && s.content.trim().length > 0).length;
+      const filledImages = slides.filter((s) => s.type === 'image' && s.file).length;
+      const hasSong = songInput.value.trim().length > 0;
+
+      tabBadgeText.textContent = String(filledTexts);
+      tabBadgeText.hidden = filledTexts === 0;
+      tabBadgeMedia.textContent = String(filledImages);
+      tabBadgeMedia.hidden = filledImages === 0;
+      tabBadgeSong.hidden = !hasSong;
+
+      const parts = [];
+      if (filledTexts > 0 || filledImages === 0) parts.push('Teks');
+      if (filledImages > 0) parts.push('Media');
+      if (hasSong) parts.push('Songfess');
+      summaryType.textContent = parts.join(' + ');
+
+      const effectiveCount = Math.max(1, filledTexts + filledImages);
+      summarySlides.textContent = `${effectiveCount} slide`;
+    }
+
+    function syncSongMessageInput() {
+      if (!songMessageInput) return;
+      const firstTextSlide = slides.find((s) => s.type === 'text');
+      const val = firstTextSlide ? (firstTextSlide.content || '') : '';
+      if (songMessageInput.value !== val) {
+        songMessageInput.value = val;
+      }
+      const len = val.length;
+      songMessageCounter.textContent = `${len}/800`;
+      songMessageCounter.className = len > 750 ? 'char-counter danger' : len > 600 ? 'char-counter warning' : 'char-counter';
+    }
+
+    if (songMessageInput) {
+      songMessageInput.addEventListener('input', () => {
+        let firstTextIdx = slides.findIndex((s) => s.type === 'text');
+        if (firstTextIdx === -1) {
+          if (slides.length >= 5) {
+            showAlert('Maksimal 5 slide sudah terpakai di Media.', false);
+            songMessageInput.value = '';
+            return;
+          }
+          slides.unshift({
+            id: 'slide_' + Date.now(),
+            type: 'text',
+            content: songMessageInput.value,
+            file: null,
+            previewUrl: ''
+          });
+          firstTextIdx = 0;
+          activePreviewIndex = 0;
+          renderSlidesList();
+        } else {
+          slides[firstTextIdx].content = songMessageInput.value;
+          activePreviewIndex = firstTextIdx;
+          const firstTa = textSlidesContainer.querySelector('textarea');
+          if (firstTa && firstTa.value !== songMessageInput.value) {
+            firstTa.value = songMessageInput.value;
+          }
+          const firstCounter = textSlidesContainer.querySelector('.char-counter');
+          if (firstCounter) {
+            const len = songMessageInput.value.length;
+            firstCounter.textContent = `${len}/800`;
+            firstCounter.className = len > 750 ? 'char-counter danger' : len > 600 ? 'char-counter warning' : 'char-counter';
+          }
+        }
+        syncSongMessageInput();
+        updateSummaryAndBadges();
+        updateLivePreview();
+      });
+    }
 
     // Format current Indonesian date for card
     try {
       const now = new Date();
-      liveDate.textContent = now.toLocaleDateString('id-ID', {
+      const formattedDate = now.toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'short',
         year: 'numeric'
       });
-    } catch {}
+      liveDate.textContent = formattedDate;
+      liveSongfessDate.textContent = formattedDate;
+    } catch { }
 
     function showAlert(msg, isSuccess = true) {
       alertBox.textContent = msg;
@@ -277,8 +536,8 @@ button:disabled {
     }
 
     function highlightActiveCard() {
-      const cards = slidesContainer.querySelectorAll('.slide-item-card');
-      cards.forEach((c, idx) => {
+      document.querySelectorAll('.slide-item-card').forEach((c) => {
+        const idx = Number(c.dataset.index);
         if (idx === activePreviewIndex) c.classList.add('is-active');
         else c.classList.remove('is-active');
       });
@@ -308,12 +567,44 @@ button:disabled {
       }
 
       const cur = slides[activePreviewIndex];
+      const songVal = songInput.value.trim();
+      const isSongfessTicket = Boolean(songVal) && cur.type === 'text' && activePreviewIndex === 0;
+
+      igCardContainer.classList.add('is-songfess-ticket');
+      liveNormalHeader.style.display = 'none';
+      liveSongfessTop.style.display = 'flex';
+
+      if (isSongfessTicket) {
+        liveSongfessHero.style.display = 'flex';
+        liveMusicBar.style.display = 'none';
+
+        const sTitle = songInput.dataset.songTitle || songVal;
+        const sArtist = songInput.dataset.songArtist || '';
+        const sArtwork = songInput.dataset.songArtwork || '';
+
+        liveSongfessTitle.textContent = sTitle;
+        liveSongfessArtist.textContent = sArtist;
+        liveSongfessArtist.style.display = sArtist ? 'block' : 'none';
+
+        if (sArtwork) {
+          liveSongfessCoverImg.src = sArtwork;
+          liveSongfessCoverImg.style.display = 'block';
+          liveSongfessCoverFallback.style.display = 'none';
+        } else {
+          liveSongfessCoverImg.style.display = 'none';
+          liveSongfessCoverFallback.style.display = 'flex';
+        }
+      } else {
+        liveSongfessHero.style.display = 'none';
+        liveMusicBar.style.display = songVal ? 'flex' : 'none';
+      }
+
       if (cur.type === 'text') {
         liveQuote.style.display = 'block';
         livePhotoWrap.style.display = 'none';
         const val = (cur.content || '').trim();
         if (val) {
-          liveQuote.textContent = `“${val}”`;
+          liveQuote.textContent = val;
           if (val.length > 350) {
             liveQuote.style.fontSize = '14px';
           } else if (val.length > 200) {
@@ -424,127 +715,114 @@ button:disabled {
     }
 
     function renderSlidesList() {
-      slidesContainer.innerHTML = '';
-      slideBadge.textContent = `${slides.length}/5`;
-      addSlideBtn.style.display = slides.length >= 5 ? 'none' : 'flex';
+      textSlidesContainer.innerHTML = '';
+      mediaSlidesContainer.innerHTML = '';
+      mediaDropzoneWrap.innerHTML = '';
+      addTextSlideBtn.style.display = slides.length >= 5 ? 'none' : 'flex';
+      if (addSongSlideBtn) {
+        addSongSlideBtn.style.display = slides.length >= 5 ? 'none' : 'flex';
+      }
 
-      slides.forEach((slide, index) => {
-        const card = document.createElement('div');
-        card.className = `slide-item-card ${index === activePreviewIndex ? 'is-active' : ''}`;
-        card.dataset.index = index;
+      const textIndices = [];
+      const imageIndices = [];
+      slides.forEach((s, idx) => {
+        if (s.type === 'text') textIndices.push(idx);
+        else imageIndices.push(idx);
+      });
 
-        // Header
-        const header = document.createElement('div');
-        header.className = 'slide-item-header';
-
-        const headerLeft = document.createElement('div');
-        headerLeft.className = 'slide-header-left';
-
-        const badge = document.createElement('span');
-        badge.className = 'slide-badge';
-        badge.textContent = `Slide ${index + 1}`;
-
-        const switcher = document.createElement('div');
-        switcher.className = 'slide-type-switcher';
-        switcher.setAttribute('role', 'radiogroup');
-        switcher.setAttribute('aria-label', `Tipe Slide ${index + 1}`);
-
-        const textBtn = document.createElement('button');
-        textBtn.type = 'button';
-        textBtn.className = `slide-type-btn ${slide.type === 'text' ? 'active' : ''}`;
-        textBtn.textContent = 'Teks';
-        textBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (slide.type !== 'text') {
-            slide.type = 'text';
-            activePreviewIndex = index;
-            renderSlidesList();
-            updateLivePreview();
+      // Render Text Slides in Tab 1
+      if (textIndices.length === 0) {
+        const placeholderCard = document.createElement('div');
+        placeholderCard.className = 'slide-item-card';
+        const ta = document.createElement('textarea');
+        ta.className = 'radio-textarea';
+        ta.rows = 4;
+        ta.maxLength = 800;
+        ta.placeholder = slides.length >= 5
+          ? 'Maksimal 5 slide sudah tercapai di Media.'
+          : 'Tulis yang mau kamu sampaikan. Curhat, pengakuan, atau semangat buat teman…';
+        ta.disabled = slides.length >= 5;
+        ta.addEventListener('input', () => {
+          if (slides.length >= 5) return;
+          const newSlide = {
+            id: 'slide_' + Date.now(),
+            type: 'text',
+            content: ta.value,
+            file: null,
+            previewUrl: ''
+          };
+          slides.unshift(newSlide);
+          activePreviewIndex = 0;
+          renderSlidesList();
+          updateLivePreview();
+          const firstTa = textSlidesContainer.querySelector('textarea');
+          if (firstTa) {
+            firstTa.focus();
+            firstTa.setSelectionRange(firstTa.value.length, firstTa.value.length);
           }
         });
+        placeholderCard.appendChild(ta);
+        textSlidesContainer.appendChild(placeholderCard);
+      } else {
+        textIndices.forEach((index, textOrder) => {
+          const slide = slides[index];
+          const card = document.createElement('div');
+          card.className = `slide-item-card ${index === activePreviewIndex ? 'is-active' : ''}`;
+          card.dataset.index = index;
 
-        const photoBtn = document.createElement('button');
-        photoBtn.type = 'button';
-        photoBtn.className = `slide-type-btn ${slide.type === 'image' ? 'active' : ''}`;
-        photoBtn.textContent = 'Foto';
-        photoBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (slide.type !== 'image') {
-            slide.type = 'image';
-            activePreviewIndex = index;
-            renderSlidesList();
-            updateLivePreview();
-          }
-        });
+          const header = document.createElement('div');
+          header.className = 'slide-item-header';
 
-        switcher.appendChild(textBtn);
-        switcher.appendChild(photoBtn);
-        headerLeft.appendChild(badge);
-        headerLeft.appendChild(switcher);
+          const badge = document.createElement('span');
+          badge.className = 'slide-badge';
+          badge.textContent = textIndices.length > 1 ? `Teks ${textOrder + 1} (Slide ${index + 1})` : `Slide ${index + 1}`;
 
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'slide-delete-btn';
-        delBtn.textContent = '×';
-        delBtn.setAttribute('aria-label', `Hapus Slide ${index + 1}`);
-        delBtn.title = `Hapus Slide ${index + 1}`;
-        if (slides.length <= 1) {
-          delBtn.disabled = true;
-        } else {
-          delBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            slides.splice(index, 1);
-            if (activePreviewIndex >= slides.length) {
-              activePreviewIndex = slides.length - 1;
-            }
-            renderSlidesList();
-            updateLivePreview();
-          });
-        }
-
-        header.appendChild(headerLeft);
-        header.appendChild(delBtn);
-        card.appendChild(header);
-
-        // Body Content
-        if (slide.type === 'text') {
-          const textWrap = document.createElement('div');
-          textWrap.className = 'field-group';
-
-          const fieldHead = document.createElement('div');
-          fieldHead.className = 'field-header';
-
-          const label = document.createElement('label');
-          label.className = 'field-label';
-          label.textContent = `Pesan Slide ${index + 1}`;
+          const headerRight = document.createElement('div');
+          headerRight.style.display = 'flex';
+          headerRight.style.alignItems = 'center';
+          headerRight.style.gap = 'var(--space-sm)';
 
           const counter = document.createElement('span');
-          counter.className = 'char-counter';
           const len = (slide.content || '').length;
+          counter.className = len > 750 ? 'char-counter danger' : len > 600 ? 'char-counter warning' : 'char-counter';
           counter.textContent = `${len}/800`;
-          if (len > 750) counter.className = 'char-counter danger';
-          else if (len > 600) counter.className = 'char-counter warning';
+          headerRight.appendChild(counter);
 
-          fieldHead.appendChild(label);
-          fieldHead.appendChild(counter);
+          if (slides.length > 1) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'slide-delete-btn';
+            delBtn.textContent = '×';
+            delBtn.setAttribute('aria-label', `Hapus Slide ${index + 1}`);
+            delBtn.title = `Hapus Slide ${index + 1}`;
+            delBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              slides.splice(index, 1);
+              if (activePreviewIndex >= slides.length) activePreviewIndex = slides.length - 1;
+              renderSlidesList();
+              updateLivePreview();
+            });
+            headerRight.appendChild(delBtn);
+          }
+
+          header.appendChild(badge);
+          header.appendChild(headerRight);
+          card.appendChild(header);
 
           const ta = document.createElement('textarea');
           ta.className = 'radio-textarea';
           ta.rows = 4;
           ta.maxLength = 800;
-          ta.placeholder = `Tulis curhatan atau pesan slide ${index + 1} di sini…`;
+          ta.placeholder = 'Tulis yang mau kamu sampaikan. Curhat, pengakuan, pertanyaan, atau semangat buat teman…';
           ta.value = slide.content || '';
           ta.addEventListener('input', () => {
             slide.content = ta.value;
             const curLen = ta.value.length;
             counter.textContent = `${curLen}/800`;
-            if (curLen > 750) counter.className = 'char-counter danger';
-            else if (curLen > 600) counter.className = 'char-counter warning';
-            else counter.className = 'char-counter';
-
-            if (activePreviewIndex === index) {
-              updateLivePreview();
-            }
+            counter.className = curLen > 750 ? 'char-counter danger' : curLen > 600 ? 'char-counter warning' : 'char-counter';
+            syncSongMessageInput();
+            updateSummaryAndBadges();
+            if (activePreviewIndex === index) updateLivePreview();
           });
           ta.addEventListener('focus', () => {
             if (activePreviewIndex !== index) {
@@ -554,107 +832,116 @@ button:disabled {
             }
           });
 
-          textWrap.appendChild(fieldHead);
-          textWrap.appendChild(ta);
-          card.appendChild(textWrap);
-        } else {
-          // Photo Content
-          const photoWrap = document.createElement('div');
-          photoWrap.className = 'field-group';
-
-          const hiddenInput = document.createElement('input');
-          hiddenInput.type = 'file';
-          hiddenInput.accept = 'image/jpeg,image/png,image/webp';
-          hiddenInput.className = 'file-input-hidden';
-          hiddenInput.style.display = 'none';
-          hiddenInput.addEventListener('change', () => {
-            if (hiddenInput.files && hiddenInput.files[0]) {
-              handleFileSelect(hiddenInput.files[0], slide, index);
+          card.appendChild(ta);
+          card.addEventListener('click', () => {
+            if (activePreviewIndex !== index) {
+              activePreviewIndex = index;
+              highlightActiveCard();
+              updateLivePreview();
             }
           });
+          textSlidesContainer.appendChild(card);
+        });
+      }
 
-          if (slide.file && slide.previewUrl) {
-            const thumbBox = document.createElement('div');
-            thumbBox.className = 'slide-preview-thumb-box';
+      // Render Image Slides in Tab 2
+      imageIndices.forEach((index, imgOrder) => {
+        const slide = slides[index];
+        const card = document.createElement('div');
+        card.className = `slide-item-card ${index === activePreviewIndex ? 'is-active' : ''}`;
+        card.dataset.index = index;
 
-            const img = document.createElement('img');
-            img.className = 'slide-preview-thumb';
-            img.src = slide.previewUrl;
-            img.alt = `Pratinjau foto slide ${index + 1}`;
+        const header = document.createElement('div');
+        header.className = 'slide-item-header';
 
-            const fileMeta = document.createElement('div');
-            fileMeta.style.flex = '1';
-            fileMeta.style.overflow = 'hidden';
+        const badge = document.createElement('span');
+        badge.className = 'slide-badge';
+        badge.textContent = `Foto ${imgOrder + 1} (Slide ${index + 1})`;
 
-            const fileName = document.createElement('div');
-            fileName.style.fontSize = 'var(--text-xs)';
-            fileName.style.fontWeight = '700';
-            fileName.style.color = 'var(--color-ink)';
-            fileName.style.whiteSpace = 'nowrap';
-            fileName.style.overflow = 'hidden';
-            fileName.style.textOverflow = 'ellipsis';
-            fileName.textContent = slide.file.name;
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'slide-delete-btn';
+        delBtn.textContent = '×';
+        delBtn.setAttribute('aria-label', `Hapus Foto ${imgOrder + 1}`);
+        delBtn.title = `Hapus Foto ${imgOrder + 1}`;
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          slides.splice(index, 1);
+          if (slides.length === 0) {
+            slides.push({ id: 'slide_' + Date.now(), type: 'text', content: '', file: null, previewUrl: '' });
+          }
+          if (activePreviewIndex >= slides.length) activePreviewIndex = slides.length - 1;
+          renderSlidesList();
+          updateLivePreview();
+        });
 
-            const fileSize = document.createElement('div');
-            fileSize.style.fontSize = 'var(--text-xs)';
-            fileSize.style.color = 'var(--color-muted)';
-            if (slide.isCompressing) {
-              fileSize.textContent = 'Mengompres foto…';
-              fileSize.style.color = 'var(--color-accent-2)';
-            } else if (slide.file._originalSize && slide.file._originalSize > slide.file.size) {
-              const origMb = (slide.file._originalSize / (1024 * 1024)).toFixed(1);
-              const curKb = Math.round(slide.file.size / 1024);
-              fileSize.textContent = `${curKb} KB (dioptimasi dari ${origMb} MB)`;
-              fileSize.style.color = 'var(--color-success, #22c55e)';
-            } else {
-              fileSize.textContent = `${(slide.file.size / (1024 * 1024)).toFixed(2)} MB`;
-            }
+        header.appendChild(badge);
+        header.appendChild(delBtn);
+        card.appendChild(header);
 
-            fileMeta.appendChild(fileName);
-            fileMeta.appendChild(fileSize);
+        const hiddenInput = document.createElement('input');
+        hiddenInput.type = 'file';
+        hiddenInput.accept = 'image/jpeg,image/png,image/webp';
+        hiddenInput.style.display = 'none';
+        hiddenInput.addEventListener('change', () => {
+          if (hiddenInput.files && hiddenInput.files[0]) {
+            handleFileSelect(hiddenInput.files[0], slide, index);
+          }
+        });
 
-            const repBtn = document.createElement('button');
-            repBtn.type = 'button';
-            repBtn.className = 'slide-photo-replace-btn';
-            repBtn.textContent = 'Ganti Foto';
-            repBtn.addEventListener('click', (e) => {
-              e.stopPropagation();
-              hiddenInput.click();
-            });
+        if (slide.file && slide.previewUrl) {
+          const thumbBox = document.createElement('div');
+          thumbBox.className = 'slide-preview-thumb-box';
 
-            thumbBox.appendChild(img);
-            thumbBox.appendChild(fileMeta);
-            thumbBox.appendChild(repBtn);
-            photoWrap.appendChild(thumbBox);
+          const img = document.createElement('img');
+          img.className = 'slide-preview-thumb';
+          img.src = slide.previewUrl;
+          img.alt = `Pratinjau foto ${imgOrder + 1}`;
+
+          const fileMeta = document.createElement('div');
+          fileMeta.style.flex = '1';
+          fileMeta.style.overflow = 'hidden';
+
+          const fileName = document.createElement('div');
+          fileName.style.fontSize = 'var(--text-xs)';
+          fileName.style.fontWeight = '700';
+          fileName.style.color = 'var(--color-ink)';
+          fileName.style.whiteSpace = 'nowrap';
+          fileName.style.overflow = 'hidden';
+          fileName.style.textOverflow = 'ellipsis';
+          fileName.textContent = slide.file.name;
+
+          const fileSize = document.createElement('div');
+          fileSize.style.fontSize = 'var(--text-xs)';
+          fileSize.style.color = 'var(--color-muted)';
+          if (slide.isCompressing) {
+            fileSize.textContent = 'Memproses foto…';
+            fileSize.style.color = 'var(--color-accent-2)';
+          } else if (slide.file.size < 1024 * 1024) {
+            fileSize.textContent = `${Math.round(slide.file.size / 1024)} KB`;
           } else {
-            const dzBox = document.createElement('div');
-            dzBox.className = 'dropzone-box';
-            dzBox.innerHTML = `
-              <div class="dropzone-content">
-                <svg class="dropzone-icon-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                <span class="dropzone-text">+ Pilih Foto Slide ${index + 1}</span>
-                <span class="dropzone-hint">JPG, PNG, WebP (Maks 10MB, auto-compress)</span>
-              </div>
-            `;
-
-            dzBox.addEventListener('dragover', (e) => { e.preventDefault(); dzBox.classList.add('dragover'); });
-            dzBox.addEventListener('dragleave', () => dzBox.classList.remove('dragover'));
-            dzBox.addEventListener('drop', (e) => {
-              e.preventDefault();
-              dzBox.classList.remove('dragover');
-              if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-                handleFileSelect(e.dataTransfer.files[0], slide, index);
-              }
-            });
-            dzBox.addEventListener('click', () => hiddenInput.click());
-
-            photoWrap.appendChild(dzBox);
+            fileSize.textContent = `${(slide.file.size / (1024 * 1024)).toFixed(2)} MB`;
           }
 
-          photoWrap.appendChild(hiddenInput);
-          card.appendChild(photoWrap);
+          fileMeta.appendChild(fileName);
+          fileMeta.appendChild(fileSize);
+
+          const repBtn = document.createElement('button');
+          repBtn.type = 'button';
+          repBtn.className = 'slide-photo-replace-btn';
+          repBtn.textContent = 'Ganti Foto';
+          repBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            hiddenInput.click();
+          });
+
+          thumbBox.appendChild(img);
+          thumbBox.appendChild(fileMeta);
+          thumbBox.appendChild(repBtn);
+          card.appendChild(thumbBox);
         }
 
+        card.appendChild(hiddenInput);
         card.addEventListener('click', () => {
           if (activePreviewIndex !== index) {
             activePreviewIndex = index;
@@ -662,12 +949,62 @@ button:disabled {
             updateLivePreview();
           }
         });
-
-        slidesContainer.appendChild(card);
+        mediaSlidesContainer.appendChild(card);
       });
+
+      // Dropzone to add a new photo slide
+      const canReplaceEmptyText = slides.length === 1 && slides[0].type === 'text' && !slides[0].content.trim();
+      if (slides.length < 5 || canReplaceEmptyText) {
+        const dzInput = document.createElement('input');
+        dzInput.type = 'file';
+        dzInput.accept = 'image/jpeg,image/png,image/webp';
+        dzInput.style.display = 'none';
+
+        const addPhotoFromFile = (file) => {
+          if (!file) return;
+          if (slides.length === 1 && slides[0].type === 'text' && !slides[0].content.trim()) {
+            slides[0] = { id: 'slide_' + Date.now(), type: 'image', content: '', file: null, previewUrl: '' };
+            handleFileSelect(file, slides[0], 0);
+          } else if (slides.length < 5) {
+            const newSlide = { id: 'slide_' + Date.now(), type: 'image', content: '', file: null, previewUrl: '' };
+            slides.push(newSlide);
+            handleFileSelect(file, newSlide, slides.length - 1);
+          } else {
+            showAlert('Maksimal 5 slide per postingan.', false);
+          }
+        };
+
+        dzInput.addEventListener('change', () => {
+          if (dzInput.files && dzInput.files[0]) addPhotoFromFile(dzInput.files[0]);
+        });
+
+        const dzBox = document.createElement('div');
+        dzBox.className = 'dropzone-box';
+        dzBox.innerHTML = `
+          <div class="dropzone-content">
+            <svg class="dropzone-icon-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span class="dropzone-text">+ Pilih atau Tarik Foto</span>
+            <span class="dropzone-hint">JPG, PNG, WebP (Maks 10MB, maks 5 slide total)</span>
+          </div>
+        `;
+        dzBox.addEventListener('dragover', (e) => { e.preventDefault(); dzBox.classList.add('dragover'); });
+        dzBox.addEventListener('dragleave', () => dzBox.classList.remove('dragover'));
+        dzBox.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dzBox.classList.remove('dragover');
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) addPhotoFromFile(e.dataTransfer.files[0]);
+        });
+        dzBox.addEventListener('click', () => dzInput.click());
+
+        mediaDropzoneWrap.appendChild(dzBox);
+        mediaDropzoneWrap.appendChild(dzInput);
+      }
+
+      syncSongMessageInput();
+      updateSummaryAndBadges();
     }
 
-    addSlideBtn.addEventListener('click', () => {
+    function addNewTextSlide(switchToTextTab = false) {
       if (slides.length >= 5) {
         showAlert('Maksimal 5 slide per postingan.', false);
         return;
@@ -682,7 +1019,19 @@ button:disabled {
       activePreviewIndex = slides.length - 1;
       renderSlidesList();
       updateLivePreview();
-    });
+      if (switchToTextTab) {
+        setActiveTab('text');
+        const textareas = textSlidesContainer.querySelectorAll('textarea');
+        if (textareas.length > 0) {
+          textareas[textareas.length - 1].focus();
+        }
+      }
+    }
+
+    addTextSlideBtn.addEventListener('click', () => addNewTextSlide(false));
+    if (addSongSlideBtn) {
+      addSongSlideBtn.addEventListener('click', () => addNewTextSlide(true));
+    }
 
     prevSlideBtn.addEventListener('click', () => {
       if (activePreviewIndex > 0) {
@@ -708,14 +1057,18 @@ button:disabled {
 
     function selectSong(track) {
       const fullQuery = typeof track === 'string' ? track : track.fullQuery;
-      songInput.value = fullQuery;
-      songInput.dataset.selectedSong = fullQuery;
-      liveMusicBar.style.display = 'flex';
-      liveMusicTitle.textContent = fullQuery;
-
       const artwork = typeof track === 'object' && track.artwork ? track.artwork : '';
       const title = typeof track === 'object' && track.title ? track.title : fullQuery;
       const artist = typeof track === 'object' && track.artist ? track.artist : 'Instagram Music';
+
+      songInput.value = fullQuery;
+      songInput.dataset.selectedSong = fullQuery;
+      songInput.dataset.songTitle = title;
+      songInput.dataset.songArtist = artist;
+      songInput.dataset.songArtwork = artwork;
+
+      liveMusicBar.style.display = 'flex';
+      liveMusicTitle.textContent = fullQuery;
 
       if (artwork) {
         liveMusicThumb.src = artwork;
@@ -733,6 +1086,8 @@ button:disabled {
       }
 
       closeSongAutocomplete();
+      updateSummaryAndBadges();
+      updateLivePreview();
     }
 
     function closeSongAutocomplete() {
@@ -745,28 +1100,42 @@ button:disabled {
     clearSongBtn.addEventListener('click', () => {
       songInput.value = '';
       delete songInput.dataset.selectedSong;
+      delete songInput.dataset.songTitle;
+      delete songInput.dataset.songArtist;
+      delete songInput.dataset.songArtwork;
       selectedSongBadge.style.display = 'none';
       liveMusicBar.style.display = 'none';
       liveMusicThumb.style.display = 'none';
       liveMusicIcon.style.display = 'block';
+      updateSummaryAndBadges();
+      updateLivePreview();
     });
 
     songInput.addEventListener('input', () => {
+      updateSummaryAndBadges();
       const val = songInput.value.trim();
       if (val) {
-        liveMusicBar.style.display = 'flex';
         liveMusicTitle.textContent = val;
-        if (selectedSongBadge.style.display !== 'none' && val !== songInput.dataset.selectedSong) {
-          selectedSongBadge.style.display = 'none';
-          liveMusicThumb.style.display = 'none';
-          liveMusicIcon.style.display = 'block';
+        if (val !== songInput.dataset.selectedSong) {
+          delete songInput.dataset.songTitle;
+          delete songInput.dataset.songArtist;
+          delete songInput.dataset.songArtwork;
+          if (selectedSongBadge.style.display !== 'none') {
+            selectedSongBadge.style.display = 'none';
+            liveMusicThumb.style.display = 'none';
+            liveMusicIcon.style.display = 'block';
+          }
         }
       } else {
+        delete songInput.dataset.songTitle;
+        delete songInput.dataset.songArtist;
+        delete songInput.dataset.songArtwork;
         liveMusicBar.style.display = 'none';
         selectedSongBadge.style.display = 'none';
         liveMusicThumb.style.display = 'none';
         liveMusicIcon.style.display = 'block';
       }
+      updateLivePreview();
 
       clearTimeout(debounceTimer);
       if (val.length < 2) {
@@ -892,32 +1261,23 @@ button:disabled {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      for (let i = 0; i < slides.length; i++) {
-        const s = slides[i];
-        if (s.type === 'text') {
-          const val = (s.content || '').trim();
-          if (!val) {
-            showAlert(`Slide ${i + 1} (teks) belum diisi. Silakan tulis pesan atau hapus slide tersebut.`, false);
-            activePreviewIndex = i;
-            highlightActiveCard();
-            updateLivePreview();
-            return;
-          }
-          if (val.length < 5) {
-            showAlert(`Pesan pada Slide ${i + 1} terlalu pendek (minimal 5 karakter).`, false);
-            activePreviewIndex = i;
-            highlightActiveCard();
-            updateLivePreview();
-            return;
-          }
-        } else if (s.type === 'image') {
-          if (!s.file) {
-            showAlert(`Slide ${i + 1} (foto) belum memilih foto lampiran. Silakan unggah foto atau ubah ke teks.`, false);
-            activePreviewIndex = i;
-            highlightActiveCard();
-            updateLivePreview();
-            return;
-          }
+      const activeSlides = slides.filter((s) =>
+        (s.type === 'text' && (s.content || '').trim().length > 0) ||
+        (s.type === 'image' && s.file)
+      );
+
+      if (activeSlides.length === 0) {
+        setActiveTab('text');
+        showAlert('Tulis pesan teks atau unggah minimal 1 foto dulu sebelum mengirim.', false);
+        return;
+      }
+
+      for (let i = 0; i < activeSlides.length; i++) {
+        const s = activeSlides[i];
+        if (s.type === 'text' && s.content.trim().length < 5) {
+          setActiveTab('text');
+          showAlert(`Pesan pada Slide ${i + 1} terlalu pendek (minimal 5 karakter).`, false);
+          return;
         }
       }
 
@@ -930,7 +1290,7 @@ button:disabled {
         const slidesMeta = [];
         let fileCounter = 0;
 
-        slides.forEach((s) => {
+        activeSlides.forEach((s) => {
           if (s.type === 'text') {
             slidesMeta.push({ type: 'text', content: s.content.trim() });
           } else {
@@ -942,11 +1302,14 @@ button:disabled {
 
         formData.append('slides_meta', JSON.stringify(slidesMeta));
 
-        const firstText = slides.find((s) => s.type === 'text' && s.content.trim());
+        const firstText = activeSlides.find((s) => s.type === 'text' && s.content.trim());
         formData.append('content', firstText ? firstText.content.trim() : '[Foto Menfess]');
 
         if (songInput.value.trim()) {
           formData.append('song_query', songInput.value.trim());
+          if (songInput.dataset.songTitle) formData.append('song_title', songInput.dataset.songTitle);
+          if (songInput.dataset.songArtist) formData.append('song_artist', songInput.dataset.songArtist);
+          if (songInput.dataset.songArtwork) formData.append('song_artwork', songInput.dataset.songArtwork);
         }
 
         const res = await fetch('/api/menfess', {
@@ -966,7 +1329,7 @@ button:disabled {
         if (res.ok && data.success) {
           if (data.status === 'queued') {
             const songNote = data.song_query ? ` dengan lagu "${data.song_query}"` : '';
-            showAlert(`Menfess kamu (${data.slidesCount || slides.length} slide)${songNote} berhasil masuk antrean posting Instagram!`, true);
+            showAlert(`Menfess kamu (${data.slidesCount || activeSlides.length} slide)${songNote} berhasil masuk antrean posting Instagram!`, true);
           } else if (data.status === 'posted') {
             showAlert('Pesan kamu berhasil terbit ke feed Instagram!', true);
           } else if (data.status === 'flagged') {
@@ -976,8 +1339,12 @@ button:disabled {
             { id: 'slide_' + Date.now(), type: 'text', content: '', file: null, previewUrl: '' }
           ];
           activePreviewIndex = 0;
+          setActiveTab('text');
           songInput.value = '';
           delete songInput.dataset.selectedSong;
+          delete songInput.dataset.songTitle;
+          delete songInput.dataset.songArtist;
+          delete songInput.dataset.songArtwork;
           selectedSongBadge.style.display = 'none';
           liveMusicThumb.style.display = 'none';
           liveMusicIcon.style.display = 'block';
@@ -1002,4 +1369,5 @@ button:disabled {
     updateLivePreview();
   </script>
 </body>
+
 </html>

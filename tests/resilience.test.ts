@@ -7,6 +7,7 @@ import { db } from "../src/db/client.js";
 import { app, isValidImageMagicBytes } from "../src/app.js";
 import { getMenfessById } from "../src/db/schema.js";
 import { getSalt } from "../src/services/moderation.js";
+import { generateMenfessImage } from "../src/services/image.js";
 
 test("Fail-Fast & Resilience Test Suite", async (t) => {
   await t.test("storage: throws real error when credentials are missing", async () => {
@@ -308,5 +309,32 @@ test("Fail-Fast & Resilience Test Suite", async (t) => {
     });
     const corsHeader = res.headers.get("access-control-allow-origin");
     assert.ok(corsHeader, "CORS allow-origin header should be present");
+  });
+
+  await t.test("songfess: renders ticket card PNG with artwork fallback and preview endpoint", async () => {
+    const buf = await generateMenfessImage({
+      content: "Aku Jesse Pinkman Stembayo sedang mencari jane ku dimana",
+      id: "songfess-1234",
+      song: {
+        title: "Negro y Azul: Ballad of Heisenberg",
+        artist: "Los Cuates de Sinaloa",
+        artwork: "http://127.0.0.1:1/nonexistent.jpg",
+      },
+    });
+
+    assert.ok(Buffer.isBuffer(buf) && buf.length > 1000, "Songfess PNG buffer should be generated");
+    assert.equal(buf[0], 0x89);
+    assert.equal(buf[1], 0x50);
+    assert.equal(buf[2], 0x4e);
+    assert.equal(buf[3], 0x47);
+
+    const previewRes = await app.request(
+      "/api/render-preview?text=Halo+Stembayo&song_title=Ballad+of+Heisenberg&song_artist=Los+Cuates"
+    );
+    assert.equal(previewRes.status, 200);
+    assert.equal(previewRes.headers.get("content-type"), "image/png");
+    const previewBuf = new Uint8Array(await previewRes.arrayBuffer());
+    assert.equal(previewBuf[0], 0x89);
+    assert.equal(previewBuf[1], 0x50);
   });
 });

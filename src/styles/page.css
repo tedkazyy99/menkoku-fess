@@ -929,10 +929,11 @@ body {
   gap: var(--space-2xs);
 }
 
-/* 1:1 Live Instagram Card (Exact replica of image.ts JSX structure) */
+/* 4:5 Live Instagram Card (Exact replica of image.ts JSX structure) */
 .ig-card-container {
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 5;
+  font-family: "Chakra Petch", var(--font-body);
   background-color: var(--color-ig-bg);
   background-image: radial-gradient(circle at 50% 0%, var(--color-paper-3) 0%, var(--color-ig-bg) 75%);
   color: var(--color-ig-quote);
@@ -1294,4 +1295,243 @@ body {
 
 .modal-body strong {
   color: var(--color-accent-2);
+}
+
+/* Segmented 3-Tab Composer (Teks | Media | Songfess) */
+.composer-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
+  background-color: var(--color-paper);
+  border: var(--rule-bar) solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+
+.composer-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--rule-hair) solid transparent;
+  border-radius: calc(var(--radius-card) - 2px);
+  background: transparent;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+.composer-tab:hover {
+  color: var(--color-ink);
+}
+
+.composer-tab.is-active {
+  background-color: var(--color-paper-2);
+  color: var(--color-ink);
+  border-color: var(--color-rule);
+  box-shadow: 0 1px 0 var(--color-rule);
+}
+
+.composer-tab:focus-visible {
+  outline: var(--rule-bar) solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.composer-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.composer-tab-badge[hidden] {
+  display: none;
+}
+
+.composer-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.composer-panel[hidden] {
+  display: none;
+}
+
+.songfess-hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+/* Composer Summary Strip */
+.composer-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: var(--rule-hair) dashed var(--color-rule);
+}
+
+.summary-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.summary-label {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.summary-value {
+  font-size: var(--text-sm);
+  font-weight: 900;
+  color: var(--color-ink);
+}
+
+.summary-value--accent {
+  color: var(--color-accent-2);
+}
+
+@media (max-width: 480px) {
+  .composer-tab {
+    font-size: var(--text-xs);
+    padding: var(--space-xs) var(--space-2xs);
+  }
+}
+
+/* Songfess Ticket Live Preview Mode */
+.ig-card-container.is-songfess-ticket {
+  padding: 20px 22px 16px;
+  border-radius: 16px;
+  background-color: #160f24;
+  border: 2px solid #36224c;
+  position: relative;
+}
+
+.ig-songfess-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.ig-songfess-date {
+  font-size: 12px;
+  font-weight: 700;
+  color: #bef264;
+}
+
+.ig-songfess-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.ig-songfess-cover-wrap {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  flex-shrink: 0;
+}
+
+.ig-songfess-cover-shadow {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 86px;
+  height: 86px;
+  border-radius: 10px;
+  background-color: #f97316;
+}
+
+.ig-songfess-cover-img,
+.ig-songfess-cover-fallback {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  border-radius: 10px;
+  border: 2px solid #36224c;
+  object-fit: cover;
+  background-color: #261633;
+}
+
+.ig-songfess-cover-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  color: #bef264;
+}
+
+.ig-songfess-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.ig-songfess-kicker {
+  font-size: 11px;
+  color: #9d8fa8;
+  font-weight: 500;
+}
+
+.ig-songfess-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: #f5f0fa;
+  line-height: 1.2;
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+.ig-songfess-artist {
+  font-size: 12px;
+  font-weight: 700;
+  color: #bef264;
+  margin-top: 3px;
+  word-break: break-word;
+}
+
+.ig-card-container.is-songfess-ticket .ig-card-footer {
+  border-top: 2px dashed #36224c;
+  padding-top: 12px;
+  position: relative;
+}
+
+.ig-card-container.is-songfess-ticket .ig-card-footer::before,
+.ig-card-container.is-songfess-ticket .ig-card-footer::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background-color: var(--color-paper-2);
+}
+
+.ig-card-container.is-songfess-ticket .ig-card-footer::before {
+  left: -31px;
+}
+
+.ig-card-container.is-songfess-ticket .ig-card-footer::after {
+  right: -31px;
 }

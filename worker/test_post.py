@@ -93,8 +93,8 @@ def post_test_feed():
         f"\"{text_curhat}\"\n\n"
         f"🎵 Lagu: {song_name}\n"
         f"---\n"
-        f"Kirim menfess anonim via link di bio!\n"
-        f"#menfesskan #menfess #songfess #tembayo"
+        f"Kirim menfess anonim gratis via link di bio!\n"
+        f"#menfesskan #menfess #songfess #stembayo"
     )
 
     # 4. Upload Feed dengan Lagu

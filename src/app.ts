@@ -20,7 +20,7 @@ import {
   type AdminStats,
 } from "./db/schema.js";
 import { moderateContent, checkRateLimit, type ModerationResult } from "./services/moderation.js";
-import { generateMenfessImage, generateMenfessPhotoImage } from "./services/image.js";
+import { generateMenfessImage, generateMenfessPhotoImage, type SongCardMeta } from "./services/image.js";
 import { uploadImageToCloud } from "./services/storage.js";
 import { publishToInstagram, deleteFromInstagram } from "./services/instagram.js";
 import { searchMusic } from "./services/music.js";
@@ -241,6 +241,9 @@ app.post("/api/menfess", async (c) => {
   const contentType = c.req.header("content-type") || "";
   let content = "";
   let songQuery = "";
+  let songTitle = "";
+  let songArtist = "";
+  let songArtwork = "";
   let slidesMetaRaw = "";
   const uploadedFiles: File[] = [];
 
@@ -251,6 +254,9 @@ app.post("/api/menfess", async (c) => {
     const body = await c.req.parseBody({ all: true });
     content = String(body.content || "").trim();
     songQuery = String(body.song_query || "").trim();
+    songTitle = String(body.song_title || "").trim();
+    songArtist = String(body.song_artist || "").trim();
+    songArtwork = String(body.song_artwork || "").trim();
     slidesMetaRaw = String(body.slides_meta || "").trim();
     const rawImages = body["images"];
     if (Array.isArray(rawImages)) {
@@ -264,6 +270,9 @@ app.post("/api/menfess", async (c) => {
     const body = await c.req.json().catch(() => ({}));
     content = String(body.content || "").trim();
     songQuery = String(body.song_query || "").trim();
+    songTitle = String(body.song_title || "").trim();
+    songArtist = String(body.song_artist || "").trim();
+    songArtwork = String(body.song_artwork || "").trim();
     slidesMetaRaw = String(body.slides_meta || "").trim();
   }
 
@@ -389,12 +398,41 @@ app.post("/api/menfess", async (c) => {
   };
   await insertMenfess(initialRecord);
 
+  let songMeta: SongCardMeta | null = null;
+  if (songQuery) {
+    if (songTitle) {
+      songMeta = {
+        title: songTitle,
+        artist: songArtist,
+        artwork: songArtwork || undefined,
+      };
+    } else {
+      const tracks = await searchMusic(songQuery).catch(() => []);
+      if (tracks.length > 0) {
+        songMeta = {
+          title: tracks[0].title,
+          artist: tracks[0].artist,
+          artwork: tracks[0].artwork || undefined,
+        };
+      } else {
+        const dashIdx = songQuery.indexOf(" - ");
+        songMeta = dashIdx > 0
+          ? {
+              artist: songQuery.slice(0, dashIdx).trim(),
+              title: songQuery.slice(dashIdx + 3).trim(),
+            }
+          : { title: songQuery, artist: "" };
+      }
+    }
+  }
+
   try {
     const slidePromises = parsedSlides.map(async (slide, idx) => {
       if (slide.type === "text") {
         const textBuf = await generateMenfessImage({
           content: slide.content || "",
           id,
+          song: idx === 0 ? songMeta : null,
         });
         const res = await uploadImageToCloud(textBuf, `menfess_${id}_slide_${idx + 1}`);
         return res.url;
@@ -435,17 +473,18 @@ app.post("/api/menfess", async (c) => {
     }
 
     const hasMetaApi = Boolean(process.env.INSTAGRAM_ACCOUNT_ID && process.env.META_ACCESS_TOKEN);
+    const isSingleTextOnly = parsedSlides.length === 1 && parsedSlides[0].type === "text" && !songQuery;
 
     // Check Meta 25 posts/24h quota if attempting direct Meta API post
     let metaQuotaFull = false;
-    if (hasMetaApi && !songQuery && allSlideUrls.length === 1) {
+    if (hasMetaApi && isSingleTextOnly) {
       const postedToday = await getTodayPostedCount();
       if (postedToday >= 25) {
         metaQuotaFull = true;
       }
     }
 
-    if (songQuery || allSlideUrls.length > 1 || !hasMetaApi || metaQuotaFull) {
+    if (!isSingleTextOnly || !hasMetaApi || metaQuotaFull) {
       await updateMenfessStatus(id, "queued", {
         image_url: allSlideUrls[0],
         slides_json: slidesJson,
@@ -466,26 +505,43 @@ app.post("/api/menfess", async (c) => {
       });
     }
 
-    const caption = `[Stembayo Menfess #${id.slice(0, 8)}]\n\n"${primaryContent}"\n\n---\nKirim pesan anonim via link di bio!\n#stembayomenfess #menfess #tembayo`;
-    const igRes = await publishToInstagram({
-      imageUrl: allSlideUrls[0],
-      caption,
-    });
+    const caption = `[Stembayo Menfess #${id.slice(0, 8)}]\n\n"${primaryContent}"\n\n---\nKirim menfess anonim gratis via link di bio!\n#stembayomenfess #menfess #stembayo`;
+    try {
+      const igRes = await publishToInstagram({
+        imageUrl: allSlideUrls[0],
+        caption,
+      });
 
-    await updateMenfessStatus(id, "posted", {
-      image_url: allSlideUrls[0],
-      ig_media_id: igRes.mediaId,
-      ig_permalink: igRes.permalink,
-      slides_json: slidesJson,
-      posted_at: Date.now(),
-    });
+      await updateMenfessStatus(id, "posted", {
+        image_url: allSlideUrls[0],
+        ig_media_id: igRes.mediaId,
+        ig_permalink: igRes.permalink,
+        slides_json: slidesJson,
+        posted_at: Date.now(),
+      });
 
-    return c.json({
-      success: true,
-      id,
-      status: "posted",
-      permalink: igRes.permalink,
-    });
+      return c.json({
+        success: true,
+        id,
+        status: "posted",
+        permalink: igRes.permalink,
+      });
+    } catch (metaErr: any) {
+      console.warn("[Meta API Fallback -> Queue]", metaErr?.message || metaErr);
+      await updateMenfessStatus(id, "queued", {
+        image_url: allSlideUrls[0],
+        slides_json: slidesJson,
+        song_query: songQuery,
+      });
+
+      return c.json({
+        success: true,
+        id,
+        status: "queued",
+        slidesCount: allSlideUrls.length,
+        message: "Menfess dialihkan ke antrean worker (Meta API sedang tidak tersedia).",
+      });
+    }
   } catch (err: any) {
     console.error("[Post Processing Error]", err);
     await updateMenfessStatus(id, "failed", {
@@ -576,10 +632,10 @@ app.post("/api/admin/menfess/:id/approve", async (c) => {
         if (Array.isArray(parsed)) slideCount = parsed.length;
       } catch {}
     }
-    const hasSongOrSlides = Boolean(record.song_query || slideCount > 1);
+    const isSingleTextOnly = Boolean(!record.song_query && slideCount === 1 && record.content !== "[Foto Menfess]");
 
-    // If request contains song, multiple slides, or Meta API is not configured -> Queue for worker!
-    if (hasSongOrSlides || !hasMetaApi) {
+    // Only use Meta API for single-slide text without song; otherwise queue for instagrapi worker
+    if (!isSingleTextOnly || !hasMetaApi) {
       await updateMenfessStatus(id, "queued", {
         image_url: imageUrl,
         slides_json: slidesJson,
@@ -592,18 +648,36 @@ app.post("/api/admin/menfess/:id/approve", async (c) => {
       });
     }
 
-    const caption = `[Stembayo Menfess #${id.slice(0, 8)}]\n\n"${record.content}"\n\n---\nKirim pesan anonim via link di bio!\n#stembayomenfess #menfess #tembayo`;
-    const igRes = await publishToInstagram({ imageUrl, caption });
+    const caption = `[Stembayo Menfess #${id.slice(0, 8)}]\n\n"${record.content}"\n\n---\nKirim menfess anonim gratis via link di bio!\n#stembayomenfess #menfess #stembayo`;
+    try {
+      const igRes = await publishToInstagram({ imageUrl, caption });
 
-    await updateMenfessStatus(id, "posted", {
-      image_url: imageUrl,
-      slides_json: slidesJson,
-      ig_media_id: igRes.mediaId,
-      ig_permalink: igRes.permalink,
-      posted_at: Date.now(),
-    });
+      await updateMenfessStatus(id, "posted", {
+        image_url: imageUrl,
+        slides_json: slidesJson,
+        ig_media_id: igRes.mediaId,
+        ig_permalink: igRes.permalink,
+        posted_at: Date.now(),
+      });
 
-    return c.json({ success: true, permalink: igRes.permalink });
+      return c.json({
+        success: true,
+        status: "posted",
+        permalink: igRes.permalink,
+      });
+    } catch (metaErr: any) {
+      console.warn("[Admin Approve Meta Fallback -> Queue]", metaErr?.message || metaErr);
+      await updateMenfessStatus(id, "queued", {
+        image_url: imageUrl,
+        slides_json: slidesJson,
+      });
+
+      return c.json({
+        success: true,
+        status: "queued",
+        message: "Menfess disetujui dan dialihkan ke antrean worker (Meta API fallback).",
+      });
+    }
   } catch (err: any) {
     return c.json({ success: false, error: err.message }, 500);
   }
@@ -688,7 +762,21 @@ app.delete("/api/admin/menfess/:id", async (c) => {
 // 8. Public Preview Render Endpoint
 app.get("/api/render-preview", async (c) => {
   const text = c.req.query("text") || "Ini adalah contoh preview tampilan menfess.";
-  const buf = await generateMenfessImage({ content: text, id: "preview-123" });
+  const songTitleParam = c.req.query("song_title") || "";
+  const songArtistParam = c.req.query("song_artist") || "";
+  const songArtworkParam = c.req.query("song_artwork") || "";
+  const songQueryParam = c.req.query("song_query") || "";
+
+  let song: SongCardMeta | null = null;
+  if (songTitleParam || songQueryParam) {
+    song = {
+      title: songTitleParam || songQueryParam,
+      artist: songArtistParam,
+      artwork: songArtworkParam || undefined,
+    };
+  }
+
+  const buf = await generateMenfessImage({ content: text, id: "preview-123", song });
   c.header("Content-Type", "image/png");
   return c.body(buf as any);
 });

@@ -1,7 +1,7 @@
 import os
 import time
 import json
-import random
+from datetime import datetime
 from pathlib import Path
 from dotenv import load_dotenv
 import psycopg
@@ -15,6 +15,25 @@ load_dotenv(ROOT_DIR / ".env")
 load_dotenv(Path(__file__).parent / ".env")
 
 DATABASE_URL = os.getenv("DATABASE_URL", "")
+MAX_DAILY_POSTS = int(os.getenv("MAX_DAILY_POSTS", "20"))
+POST_DELAY_SECONDS = int(os.getenv("POST_DELAY_SECONDS", "180"))
+IG_COOLDOWN_SECONDS = int(os.getenv("IG_COOLDOWN_SECONDS", "1800"))
+
+IG_TEMP_RATE_LIMIT_KEYWORDS = (
+    "pleasewaitfewminutes",
+    "feedbackrequired",
+    "ratelimiterror",
+    "wait a few minutes",
+    "429",
+    "action blocked",
+    "try again later",
+)
+IG_SESSION_BLOCK_KEYWORDS = (
+    "challengerequired",
+    "loginrequired",
+    "challenge_required",
+    "login_required",
+)
 
 if not DATABASE_URL:
     raise RuntimeError("[Config Error] DATABASE_URL tidak ditemukan di .env!")
@@ -94,17 +113,48 @@ def mark_job_failed(item_id: str, error_msg: str):
             """, (error_msg[:250], item_id))
             conn.commit()
 
+def requeue_job(item_id: str):
+    """Kembalikan job ke status 'queued' saat terkena rate limit sementara Instagram."""
+    with psycopg.connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                UPDATE menfess
+                SET status = 'queued'
+                WHERE id = %s
+            """, (item_id,))
+            conn.commit()
+
+def get_today_posted_count() -> int:
+    """Hitung jumlah postingan yang sudah berhasil terbit hari ini (mulai pukul 00:00)."""
+    start_of_day = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    start_ms = int(start_of_day.timestamp() * 1000)
+    with psycopg.connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT COUNT(*) FROM menfess
+                WHERE status = 'posted' AND posted_at >= %s
+            """, (start_ms,))
+            row = cur.fetchone()
+            return int(row[0]) if row else 0
+
 def run_worker():
     safe_db_info = DATABASE_URL.split("@")[-1] if "@" in DATABASE_URL else "configured"
     print("=" * 60)
     print("  MENFESSKAN - PYTHON QUEUE PUBLISHER WORKER (POSTGRESQL)")
     print("=" * 60)
     print(f"[i] Worker aktif. Terhubung ke PostgreSQL: {safe_db_info}")
+    print(f"[i] Proteksi akun: maks {MAX_DAILY_POSTS} post/hari | jeda {POST_DELAY_SECONDS}s | cooldown error IG {IG_COOLDOWN_SECONDS // 60} menit")
     recover_stale_processing_jobs(on_startup=True)
     print("[i] Menunggu pesan berstatus 'queued'...")
 
     while True:
         try:
+            today_count = get_today_posted_count()
+            if today_count >= MAX_DAILY_POSTS:
+                print(f"[Quota] Batas harian {today_count}/{MAX_DAILY_POSTS} post tercapai. Menunggu hari berikutnya (cek ulang 60 detik)...")
+                time.sleep(60)
+                continue
+
             item = claim_next_job()
 
             if not item:
@@ -152,8 +202,8 @@ def run_worker():
                 f"\"{content}\"\n\n"
                 f"{music_line}"
                 f"---\n"
-                f"Kirim menfess anonim via link di bio!\n"
-                f"#stembayomenfess #menfess #songfess #tembayo"
+                f"Kirim menfess anonim gratis via link di bio!\n"
+                f"#stembayomenfess #menfess #songfess #stembayo"
             )
 
             try:
@@ -167,15 +217,25 @@ def run_worker():
                 mark_job_posted(item_id, res["media_id"], res["url"])
                 print(f"[OK] Sukses posting & update status ID {item_id} -> posted.")
 
-                # Human Delay: Istirahat acak 45 - 90 detik antar postingan
-                sleep_time = random.randint(45, 90)
-                print(f"[Cooldown] Istirahat {sleep_time} detik untuk mensimulasikan jeda manusia...")
-                time.sleep(sleep_time)
+                # Human Delay: Istirahat 3 menit antar postingan (default 180 detik)
+                print(f"[Cooldown] Istirahat {POST_DELAY_SECONDS} detik (3 menit) sebelum post berikutnya...")
+                time.sleep(POST_DELAY_SECONDS)
 
             except Exception as post_err:
                 err_msg = str(post_err)[:250]
+                err_lower = f"{type(post_err).__name__} {err_msg}".lower()
                 print(f"[!] Gagal posting Instagram ID {item_id}: {err_msg}")
-                mark_job_failed(item_id, f"Gagal posting: {err_msg}")
+
+                if any(k in err_lower for k in IG_TEMP_RATE_LIMIT_KEYWORDS):
+                    requeue_job(item_id)
+                    print(f"[IG Guard] Terdeteksi rate limit sementara. Job {item_id} dikembalikan ke 'queued' & worker pause {IG_COOLDOWN_SECONDS // 60} menit...")
+                    time.sleep(IG_COOLDOWN_SECONDS)
+                elif any(k in err_lower for k in IG_SESSION_BLOCK_KEYWORDS):
+                    mark_job_failed(item_id, f"IG Challenge/Login: {err_msg}")
+                    print(f"[IG Guard] Terdeteksi Challenge/Login IG. Worker pause {IG_COOLDOWN_SECONDS // 60} menit...")
+                    time.sleep(IG_COOLDOWN_SECONDS)
+                else:
+                    mark_job_failed(item_id, f"Gagal posting: {err_msg}")
 
         except KeyboardInterrupt:
             print("\n[i] Worker dihentikan oleh user.")
