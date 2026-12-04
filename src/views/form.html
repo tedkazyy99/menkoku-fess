@@ -113,8 +113,9 @@
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
-              <span>Tambah Slide Teks</span>
+              <span>+ Slide Teks</span>
             </button>
+            <div id="textSongSlot" class="song-slot"></div>
           </div>
 
           <!-- Tab 2: Media -->
@@ -127,51 +128,52 @@
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
-              <span>Tambah Slide Teks</span>
+              <span>+ Slide Teks</span>
             </button>
+            <div id="mediaSongSlot" class="song-slot"></div>
           </div>
 
           <!-- Tab 3: Songfess -->
           <div id="panelSongfess" class="composer-panel" role="tabpanel" aria-labelledby="tabBtnSongfess" hidden>
-            <div class="field-group">
-              <div class="field-header">
-                <label for="songQuery" class="field-label">Lagu Pengiring</label>
-              </div>
-              <div class="song-input-wrapper">
-                <div class="input-with-icon">
-                  <svg class="input-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <path d="M9 18V5l12-2v13" />
-                    <circle cx="6" cy="18" r="3" />
-                    <circle cx="18" cy="16" r="3" />
-                  </svg>
-                  <input type="text" id="songQuery" name="song_query" class="radio-input"
-                    placeholder="Cari lagu atau ketik artis - judul…" maxlength="150" autocomplete="off" />
+            <div id="songfessSongSlot" class="song-slot">
+              <div id="songFieldGroup" class="field-group">
+                <div class="field-header">
+                  <label for="songQuery" class="field-label">Lagu (Opsional)</label>
                 </div>
-                <div id="songAutocompleteList" class="song-autocomplete-box" hidden></div>
-              </div>
-              <!-- Selected Song Album Badge -->
-              <div id="selectedSongBadge" class="selected-song-badge" style="display: none;">
-                <img id="selectedSongImg" class="selected-song-img" alt="Cover Album"
-                  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" />
-                <div class="selected-song-meta">
-                  <span id="selectedSongTitle" class="selected-song-title"></span>
-                  <span id="selectedSongArtist" class="selected-song-artist"></span>
+                <div class="song-input-wrapper">
+                  <div class="input-with-icon">
+                    <svg class="input-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                      aria-hidden="true">
+                      <path d="M9 18V5l12-2v13" />
+                      <circle cx="6" cy="18" r="3" />
+                      <circle cx="18" cy="16" r="3" />
+                    </svg>
+                    <input type="text" id="songQuery" name="song_query" class="radio-input"
+                      placeholder="Cari lagu…" maxlength="150" autocomplete="off" />
+                  </div>
+                  <div id="songAutocompleteList" class="song-autocomplete-box" hidden></div>
                 </div>
-                <button type="button" id="clearSongBtn" class="selected-song-clear" title="Hapus lagu"
-                  aria-label="Hapus lagu">×</button>
+                <!-- Selected Song Album Badge -->
+                <div id="selectedSongBadge" class="selected-song-badge" style="display: none;">
+                  <img id="selectedSongImg" class="selected-song-img" alt="Cover Album"
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" />
+                  <div class="selected-song-meta">
+                    <span id="selectedSongTitle" class="selected-song-title"></span>
+                    <span id="selectedSongArtist" class="selected-song-artist"></span>
+                  </div>
+                  <button type="button" id="clearSongBtn" class="selected-song-clear" title="Hapus lagu"
+                    aria-label="Hapus lagu">×</button>
+                </div>
               </div>
-              <p class="songfess-hint">Opsional: lagu yang dipilih otomatis ikut terpasang pada menfess Teks atau Media
-                kamu.</p>
             </div>
             <div class="field-group">
               <div class="field-header">
-                <label for="songMessageInput" class="field-label">Pesan Songfess</label>
+                <label for="songMessageInput" class="field-label">Pesan</label>
                 <span id="songMessageCounter" class="char-counter">0/800</span>
               </div>
               <textarea id="songMessageInput" class="radio-textarea" rows="4" maxlength="800"
-                placeholder="Tulis pesan untuk lagu ini (tersinkron otomatis dengan tab Teks)…"></textarea>
+                placeholder="Tulis pesan untuk lagu ini…"></textarea>
             </div>
             <button type="button" id="addSongSlideBtn" class="btn-add-slide">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -179,7 +181,7 @@
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
-              <span>Tambah Slide Teks</span>
+              <span>+ Slide Teks</span>
             </button>
           </div>
 
@@ -413,6 +415,10 @@
     const panelText = document.getElementById('panelText');
     const panelMedia = document.getElementById('panelMedia');
     const panelSongfess = document.getElementById('panelSongfess');
+    const songFieldGroup = document.getElementById('songFieldGroup');
+    const textSongSlot = document.getElementById('textSongSlot');
+    const mediaSongSlot = document.getElementById('mediaSongSlot');
+    const songfessSongSlot = document.getElementById('songfessSongSlot');
     const tabBadgeText = document.getElementById('tabBadgeText');
     const tabBadgeMedia = document.getElementById('tabBadgeMedia');
     const tabBadgeSong = document.getElementById('tabBadgeSong');
@@ -465,6 +471,12 @@
       panelText.hidden = tab !== 'text';
       panelMedia.hidden = tab !== 'media';
       panelSongfess.hidden = tab !== 'songfess';
+
+      const targetSongSlot = tab === 'text' ? textSongSlot : tab === 'media' ? mediaSongSlot : songfessSongSlot;
+      if (songFieldGroup && targetSongSlot && songFieldGroup.parentElement !== targetSongSlot) {
+        targetSongSlot.appendChild(songFieldGroup);
+        if (typeof closeSongAutocomplete === 'function') closeSongAutocomplete();
+      }
 
       if (tab === 'text' || tab === 'songfess') {
         const idx = slides.findIndex((s) => s.type === 'text');
@@ -658,7 +670,7 @@
             liveQuote.style.fontSize = '23px';
           }
         } else {
-          liveQuote.textContent = '“Tulis pesanmu di sebelah kiri untuk melihat pratinjau kartu Instagram…”';
+          liveQuote.textContent = '“Pratinjau pesanmu di sini…”';
           liveQuote.style.fontSize = '22px';
         }
       } else {
@@ -670,7 +682,7 @@
           livePhotoPlaceholder.style.display = 'none';
         } else {
           livePhotoImg.style.display = 'none';
-          livePhotoPlaceholder.textContent = `Pilih foto pada Slide ${activePreviewIndex + 1} untuk melihat pratinjau`;
+          livePhotoPlaceholder.textContent = `Pilih foto untuk Slide ${activePreviewIndex + 1}`;
           livePhotoPlaceholder.style.display = 'block';
         }
       }
@@ -788,8 +800,8 @@
         ta.rows = 4;
         ta.maxLength = 800;
         ta.placeholder = slides.length >= 5
-          ? 'Maksimal 5 slide sudah tercapai di Media.'
-          : 'Tulis yang mau kamu sampaikan. Curhat, pengakuan, atau semangat buat teman…';
+          ? 'Maksimal 5 slide.'
+          : 'Tulis pesanmu…';
         ta.disabled = slides.length >= 5;
         ta.addEventListener('input', () => {
           if (slides.length >= 5) return;
@@ -862,7 +874,7 @@
           ta.className = 'radio-textarea';
           ta.rows = 4;
           ta.maxLength = 800;
-          ta.placeholder = 'Tulis yang mau kamu sampaikan. Curhat, pengakuan, pertanyaan, atau semangat buat teman…';
+          ta.placeholder = 'Tulis pesanmu…';
           ta.value = slide.content || '';
           ta.addEventListener('input', () => {
             slide.content = ta.value;
@@ -1047,8 +1059,8 @@
         dzBox.innerHTML = `
           <div class="dropzone-content">
             <svg class="dropzone-icon-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-            <span class="dropzone-text">+ Pilih atau Tarik Foto</span>
-            <span class="dropzone-hint">JPG, PNG, WebP (Maks 10MB, maks 5 slide total)</span>
+            <span class="dropzone-text">+ Pilih Foto</span>
+            <span class="dropzone-hint">JPG/PNG/WebP · Maks 10MB</span>
           </div>
         `;
         dzBox.addEventListener('dragover', (e) => { e.preventDefault(); dzBox.classList.add('dragover'); });
