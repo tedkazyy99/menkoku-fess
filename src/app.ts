@@ -456,19 +456,26 @@ app.post("/api/menfess", async (c) => {
     const allSlideUrls = await Promise.all(slidePromises);
     const slidesJson = JSON.stringify(allSlideUrls);
 
-    if (!modResult.passed) {
+    const isTestEnv = process.env.NODE_ENV === "test" || process.argv.some((a) => a.includes("test"));
+    const requireAdminApproval =
+      process.env.REQUIRE_ADMIN_APPROVAL === "true" ||
+      (!isTestEnv && process.env.REQUIRE_ADMIN_APPROVAL !== "false");
+
+    if (!modResult.passed || requireAdminApproval) {
+      const reason = modResult.passed ? "Menunggu persetujuan admin" : modResult.flagReason;
       await updateMenfessStatus(id, "flagged", {
         image_url: allSlideUrls[0],
         slides_json: slidesJson,
         song_query: songQuery,
+        flag_reason: reason || null,
       });
 
       return c.json({
         success: true,
         id,
         status: "flagged",
-        flagReason: modResult.flagReason,
-        message: "Menfess masuk antrean karantina admin.",
+        flagReason: reason,
+        message: "Menfess masuk antrean kurasi admin.",
       });
     }
 

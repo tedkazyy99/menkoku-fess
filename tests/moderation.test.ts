@@ -46,6 +46,18 @@ test("Moderation & Rate Limiting Test Suite", async (t) => {
     assert.match(res.flagReason || "", /kata sensitif/i);
   });
 
+  await t.test("flags SARA slurs, leetspeak bypass, and chain spam", async () => {
+    const sara = await moderateContent("NIGGA NIGGA NIGGA");
+    assert.equal(sara.passed, false);
+    assert.equal(sara.isHardReject, false);
+
+    const bypass = await moderateContent("STEMBAYO k.0.n.t.0.l KABEH");
+    assert.equal(bypass.passed, false);
+
+    const spam = await moderateContent("!!KIRIM PESAN INI KE 123 GRUP KAMU!!");
+    assert.equal(spam.passed, false);
+  });
+
   await t.test("enforces persistent database rate limit per IP", async () => {
     const testIp = `10.99.88.${Math.floor(Math.random() * 200) + 1}`;
     const firstCheck = await checkRateLimit(testIp);
@@ -96,6 +108,35 @@ test("Moderation & Rate Limiting Test Suite", async (t) => {
     // Clean up test record immediately so worker doesn't pick it up
     if (data.id) {
       await db.execute({ sql: "DELETE FROM menfess WHERE id = ?", args: [data.id] });
+    }
+  });
+
+  await t.test("holds clean submission in flagged quarantine when REQUIRE_ADMIN_APPROVAL=true", async () => {
+    const orig = process.env.REQUIRE_ADMIN_APPROVAL;
+    process.env.REQUIRE_ADMIN_APPROVAL = "true";
+    const randomIp = `192.168.78.${Math.floor(Math.random() * 200) + 1}`;
+    try {
+      const res = await app.request("/api/menfess", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-forwarded-for": randomIp,
+        },
+        body: JSON.stringify({
+          content: "Semangat ujian besok teman-teman kelas 12!",
+        }),
+      });
+      assert.equal(res.status, 200);
+      const data = await res.json();
+      assert.equal(data.success, true);
+      assert.equal(data.status, "flagged");
+      assert.match(data.flagReason || "", /persetujuan admin/i);
+      if (data.id) {
+        await db.execute({ sql: "DELETE FROM menfess WHERE id = ?", args: [data.id] });
+      }
+    } finally {
+      if (orig === undefined) delete process.env.REQUIRE_ADMIN_APPROVAL;
+      else process.env.REQUIRE_ADMIN_APPROVAL = orig;
     }
   });
 });
